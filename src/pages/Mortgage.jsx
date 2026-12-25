@@ -1,13 +1,7 @@
 import { useState } from "react";
-
-function calcMortgage(principal, annualRate, years) {
-  if (principal <= 0 || annualRate <= 0 || years <= 0) return { monthly: 0, total: 0, interest: 0 };
-  const r = annualRate / 100 / 12;
-  const n = years * 12;
-  const monthly = (principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-  const total = monthly * n;
-  return { monthly, total, interest: total - principal };
-}
+import PageLinks from "../components/PageLinks";
+import PageMeta from "../components/PageMeta";
+import { calculateMortgage } from "../lib/taxCalculations";
 
 export default function MortgageCalc() {
   const [salary, setSalary] = useState("55000");
@@ -27,7 +21,7 @@ export default function MortgageCalc() {
   const maxProperty = maxBorrow + dep;
   const ltv = maxProperty > 0 ? ((maxBorrow / maxProperty) * 100).toFixed(0) : 0;
 
-  const { monthly, total, interest } = calcMortgage(maxBorrow, r, t);
+  const { monthly, total, interest } = calculateMortgage(maxBorrow, r, t);
 
   const affordCheck = monthly > 0 ? ((monthly / (totalIncome / 12)) * 100).toFixed(0) : 0;
 
@@ -35,10 +29,15 @@ export default function MortgageCalc() {
 
   return (
     <div style={S.page}>
+      <PageMeta
+        title="Mortgage Affordability Calculator | UKTaxCalcs.co.uk"
+        description="Estimate how much you could borrow at 4.5 times your income, with monthly payments and total interest."
+        path="/mortgage"
+      />
       <style>{css}</style>
       <div style={S.container}>
         <div style={S.header}>
-          <div style={S.badge}>2026 RATES</div>
+          <div style={S.badge}>4.5X INCOME</div>
           <h1 style={S.title}>Mortgage Affordability Calculator</h1>
           <p style={S.sub}>Find out how much you could borrow based on your income, using the standard 4.5x salary multiplier used by most UK lenders.</p>
         </div>
@@ -160,7 +159,7 @@ export default function MortgageCalc() {
             Most UK lenders use an income multiplier of 4 to 4.5 times your gross annual salary to determine the maximum amount they'll lend. Some specialist lenders offer up to 5.5x for high earners. This calculator uses the standard 4.5x multiplier.
           </p>
           <p style={S.infoText}>
-            Beyond the multiplier, lenders also assess your monthly outgoings, credit score, deposit size, and the property value. They'll stress-test your ability to pay at higher interest rates, typically 2-3% above the product rate.
+            Beyond the multiplier, lenders also assess your monthly outgoings, credit score, deposit size, and the property value. They'll also check whether you could still pay if interest rates went up.
           </p>
           <h3 style={S.infoSub}>Tips to Increase Your Borrowing Power</h3>
           <p style={S.infoText}>
@@ -171,6 +170,7 @@ export default function MortgageCalc() {
         <div style={S.footer}>
           <p>For illustrative purposes only. Actual borrowing depends on individual lender criteria, credit score, and affordability assessment.</p>
         </div>
+        <PageLinks />
       </div>
     </div>
   );
@@ -193,12 +193,12 @@ const S = {
   sub: { fontSize: 14, color: "#6b6b6b", lineHeight: 1.6, maxWidth: 480, margin: "0 auto" },
   card: { background: "#fff", borderRadius: 16, padding: "24px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04)" },
   row: { display: "flex", gap: 12 },
-  field: { flex: 1, marginBottom: 16 },
+  field: { flex: 1, minWidth: 0, marginBottom: 16 },
   label: { display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#999", textTransform: "uppercase", marginBottom: 6 },
   inputWrap: { display: "flex", alignItems: "center", background: "#f9f7f4", borderRadius: 10, border: "2px solid #e8e4de", overflow: "hidden" },
   prefix: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700, color: "#2d6a4f" },
   suffix: { padding: "0 12px 0 0", fontSize: 16, fontWeight: 700, color: "#2d6a4f" },
-  input: { flex: 1, padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", outline: "none", fontFamily: "'Karla', sans-serif", color: "#1a1a1a" },
+  input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", outline: "none", fontFamily: "'Karla', sans-serif", color: "#1a1a1a" },
   sliderRow: { display: "flex", alignItems: "center", gap: 16 },
   slider: { flex: 1 },
   sliderVal: { fontSize: 16, fontWeight: 700, color: "#1a1a1a", minWidth: 70, textAlign: "right" },

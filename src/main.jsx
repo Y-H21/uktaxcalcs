@@ -7,6 +7,7 @@ import Mortgage from "./pages/Mortgage";
 import Contractor from "./pages/Contractor";
 import RentalYield from "./pages/RentalYield";
 import SideHustleTax from "./pages/SideHustleTax";
+import Privacy from "./pages/Privacy";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -18,6 +19,8 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <Route path="/contractor" element={<Contractor />} />
         <Route path="/rental-yield" element={<RentalYield />} />
         <Route path="/side-hustle-tax" element={<SideHustleTax />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="*" element={<Homepage />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>

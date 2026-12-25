@@ -1,47 +1,16 @@
 import { useState } from "react";
-
-const RATES_RESIDENTIAL = [
-  { min: 0, max: 250000, rate: 0 },
-  { min: 250000, max: 925000, rate: 0.05 },
-  { min: 925000, max: 1500000, rate: 0.10 },
-  { min: 1500000, max: Infinity, rate: 0.12 },
-];
-
-const RATES_ADDITIONAL = [
-  { min: 0, max: 250000, rate: 0.05 },
-  { min: 250000, max: 925000, rate: 0.10 },
-  { min: 925000, max: 1500000, rate: 0.15 },
-  { min: 1500000, max: Infinity, rate: 0.17 },
-];
-
-
-const RATES_FTB = [
-  { min: 0, max: 425000, rate: 0 },
-  { min: 425000, max: 625000, rate: 0.05 },
-];
-
-function calcSDLT(price, rates) {
-  let tax = 0;
-  for (const band of rates) {
-    if (price <= band.min) break;
-    const taxable = Math.min(price, band.max) - band.min;
-    tax += taxable * band.rate;
-  }
-  return tax;
-}
+import PageLinks from "../components/PageLinks";
+import PageMeta from "../components/PageMeta";
+import { calculateStampDuty, getStampDutyBands } from "../lib/taxCalculations";
+import { RATES_CHECKED_ON, STAMP_DUTY, TAX_YEAR } from "../lib/taxRates";
 
 export default function StampDutyCalc() {
   const [price, setPrice] = useState("");
   const [type, setType] = useState("residential");
   const parsed = parseFloat(price.replace(/,/g, "")) || 0;
 
-  const isFTBEligible = parsed <= 625000;
-  const rates =
-    type === "additional" ? RATES_ADDITIONAL :
-    type === "ftb" && isFTBEligible ? RATES_FTB :
-    RATES_RESIDENTIAL;
-
-  const tax = calcSDLT(parsed, rates);
+  const rates = getStampDutyBands(parsed, type);
+  const tax = calculateStampDuty(parsed, type);
   const effective = parsed > 0 ? ((tax / parsed) * 100).toFixed(2) : "0.00";
 
   const breakdown = rates.map((band) => {
@@ -59,10 +28,15 @@ export default function StampDutyCalc() {
 
   return (
     <div style={S.page}>
+      <PageMeta
+        title="Stamp Duty Calculator 2026/27 | UKTaxCalcs.co.uk"
+        description="Work out Stamp Duty Land Tax in England and Northern Ireland for standard buyers, first-time buyers and additional properties."
+        path="/stamp-duty"
+      />
       <style>{css}</style>
       <div style={S.container}>
         <div style={S.header}>
-          <div style={S.badge}>UPDATED APRIL 2026</div>
+          <div style={S.badge}>RATES CHECKED {RATES_CHECKED_ON.toUpperCase()}</div>
           <h1 style={S.title}>UK Stamp Duty Calculator</h1>
           <p style={S.sub}>Calculate your Stamp Duty Land Tax (SDLT) instantly for England & Northern Ireland.</p>
         </div>
@@ -104,9 +78,9 @@ export default function StampDutyCalc() {
             ))}
           </div>
 
-          {type === "ftb" && parsed > 625000 && (
+          {type === "ftb" && parsed > STAMP_DUTY.firstTimeBuyerMaxPrice && (
             <div style={S.warning}>
-              First-time buyer relief only applies to properties up to £625,000. Standard rates shown instead.
+              First-time buyer relief only applies to properties up to £500,000. Standard rates shown instead.
             </div>
           )}
 
@@ -139,22 +113,23 @@ export default function StampDutyCalc() {
         </div>
 
         <div style={S.infoSection}>
-          <h2 style={S.infoTitle}>How Stamp Duty Works in 2025/26</h2>
+          <h2 style={S.infoTitle}>How Stamp Duty Works in {TAX_YEAR}</h2>
           <p style={S.infoText}>
             Stamp Duty Land Tax (SDLT) is a tax paid when you buy property or land over a certain price in England and Northern Ireland. The tax is calculated on a tiered basis — you only pay each rate on the portion of the price within that band, similar to income tax brackets.
           </p>
           <p style={S.infoText}>
-            First-time buyers benefit from relief on properties up to £625,000, paying nothing on the first £425,000. Additional properties such as buy-to-let and second homes attract a 5% surcharge across all bands.
+            First-time buyers benefit from relief on properties up to £500,000, paying nothing on the first £300,000 and 5% on the rest. Above £500,000 there is no relief and standard rates apply. Additional properties such as buy-to-let and second homes usually attract a 5% surcharge across all bands, unless you are replacing your main home.
           </p>
-          <h3 style={S.infoSubtitle}>Current SDLT Rates (2025/26)</h3>
+          <h3 style={S.infoSubtitle}>Current SDLT Rates ({TAX_YEAR})</h3>
           <p style={S.infoText}>
-            Standard residential: 0% up to £250,000, 5% on £250,001–£925,000, 10% on £925,001–£1,500,000, and 12% above £1,500,000. Scotland and Wales have their own equivalents (LBTT and LTT respectively).
+            Standard residential: 0% up to £125,000, 2% on £125,001–£250,000, 5% on £250,001–£925,000, 10% on £925,001–£1,500,000, and 12% above £1,500,000. Scotland and Wales have their own equivalents (LBTT and LTT respectively).
           </p>
         </div>
 
         <div style={S.footer}>
-          <p>This calculator provides estimates only and should not be treated as financial advice. Rates effective from April 2025. Scotland (LBTT) and Wales (LTT) have different rates.</p>
+          <p>This calculator provides estimates only and should not be treated as financial advice. It does not include the 2% surcharge for buyers who live outside the UK. Scotland (LBTT) and Wales (LTT) have different rates.</p>
         </div>
+        <PageLinks />
       </div>
     </div>
   );

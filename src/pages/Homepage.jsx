@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef } from "react";
+import PageLinks from "../components/PageLinks";
+import PageMeta from "../components/PageMeta";
+import { TAX_YEAR } from "../lib/taxRates";
 
 const TOOLS = [
   {
@@ -6,7 +9,7 @@ const TOOLS = [
     title: "Stamp Duty Calculator",
     desc: "Calculate SDLT for England & Northern Ireland. Covers standard, first-time buyer, and additional property rates.",
     icon: "🏠",
-    tag: "110K monthly searches",
+    tag: "Home buyers",
     color: "#7c6a4f",
   },
   {
@@ -14,7 +17,7 @@ const TOOLS = [
     title: "Mortgage Affordability Calculator",
     desc: "See how much you can borrow based on your salary. Uses the standard 4.5x lender multiplier with monthly payment breakdown.",
     icon: "🏦",
-    tag: "90K monthly searches",
+    tag: "Borrowing",
     color: "#2d6a4f",
   },
   {
@@ -22,7 +25,7 @@ const TOOLS = [
     title: "Contractor Take-Home Pay",
     desc: "Inside or outside IR35? See your real take-home pay as a UK contractor with Ltd company optimisation.",
     icon: "💼",
-    tag: "12K monthly searches",
+    tag: "Contractors",
     color: "#1e40af",
   },
   {
@@ -30,7 +33,7 @@ const TOOLS = [
     title: "Rental Yield Calculator",
     desc: "Calculate gross yield, net yield, and monthly cashflow for any UK buy-to-let property investment.",
     icon: "📊",
-    tag: "8K monthly searches",
+    tag: "Landlords",
     color: "#065f46",
   },
   {
@@ -38,7 +41,7 @@ const TOOLS = [
     title: "Side Hustle Tax Calculator",
     desc: "Earning extra alongside your job? See exactly how much tax you owe HMRC on your side hustle profits.",
     icon: "⚡",
-    tag: "6K monthly searches",
+    tag: "Side income",
     color: "#9333ea",
   },
 ];
@@ -81,11 +84,13 @@ function Fade({ children, delay = 0, style = {} }) {
 }
 
 export default function Homepage() {
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-
   return (
     <div style={S.page}>
+      <PageMeta
+        title="Free UK Tax Calculators 2026/27 | UKTaxCalcs.co.uk"
+        description="Free UK calculators for stamp duty, mortgage affordability, contractor take-home pay, rental yield and side hustle tax. No sign-up."
+        path="/"
+      />
       <style>{css}</style>
 
       {/* NAV */}
@@ -124,11 +129,6 @@ export default function Homepage() {
         </Fade>
       </section>
 
-      {/* AD SLOT 1 */}
-      <div style={S.adSlot}>
-        <div style={S.adPlaceholder}>— Ad —</div>
-      </div>
-
       {/* TOOLS GRID */}
       <section id="tools" style={S.section}>
         <Fade>
@@ -155,11 +155,6 @@ export default function Homepage() {
         </div>
       </section>
 
-      {/* AD SLOT 2 */}
-      <div style={S.adSlot}>
-        <div style={S.adPlaceholder}>— Ad —</div>
-      </div>
-
       {/* COMING SOON */}
       <section style={{ ...S.section, background: "#f9f7f4", maxWidth: "100%", padding: "64px 24px" }}>
         <Fade>
@@ -177,27 +172,6 @@ export default function Homepage() {
           ))}
         </div>
 
-        <Fade delay={0.3}>
-          <div style={S.newsletter}>
-            <p style={S.nlText}>Get notified when new calculators launch.</p>
-            {!subscribed ? (
-              <div style={S.nlForm}>
-                <input
-                  type="email"
-                  placeholder="your@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  style={S.nlInput}
-                />
-                <button style={S.nlBtn} onClick={() => { if (email.includes("@")) setSubscribed(true); }}>
-                  Notify me
-                </button>
-              </div>
-            ) : (
-              <p style={S.nlSuccess}>✓ You're on the list.</p>
-            )}
-          </div>
-        </Fade>
       </section>
 
       {/* SEO CONTENT */}
@@ -213,28 +187,23 @@ export default function Homepage() {
           </Fade>
           <Fade delay={0.05}>
             <p>
-              All calculators are updated for the 2025/26 tax year and reflect the latest HMRC rates and thresholds. We cover Stamp Duty Land Tax (SDLT) for England and Northern Ireland, mortgage affordability based on standard lender criteria, contractor take-home pay for both inside and outside IR35 arrangements, rental yield analysis for buy-to-let investors, and self-employment tax for side hustles and freelance work.
+              All calculators are updated for the {TAX_YEAR} tax year using rates published on GOV.UK. We cover Stamp Duty Land Tax (SDLT) for England and Northern Ireland, mortgage affordability based on standard lender criteria, contractor take-home pay for both inside and outside IR35 arrangements, rental yield analysis for buy-to-let investors, and self-employment tax for side hustles and freelance work.
             </p>
           </Fade>
           <Fade delay={0.1}>
             <p>
-              Our tools are designed to be simple, fast, and mobile-friendly. No sign-up required, no personal data collected. Just enter your numbers and get instant results with full breakdowns. While our calculators provide helpful estimates, they should not be treated as financial advice — always consult a qualified professional for decisions involving significant sums.
+              Our tools are designed to be simple, fast, and mobile-friendly. No sign-up required, and the numbers you enter stay in your browser. Just enter your numbers and get instant results with full breakdowns. While our calculators provide helpful estimates, they should not be treated as financial advice — always consult a qualified professional for decisions involving significant sums.
             </p>
           </Fade>
           <Fade delay={0.15}>
             <h3 style={S.seoSubtitle}>Frequently Asked Questions</h3>
             <p><strong>Are these calculators free?</strong> Yes, completely free with no sign-up required.</p>
-            <p><strong>How accurate are the results?</strong> Our calculators use current 2025/26 HMRC rates and standard lender criteria. Results are estimates — for exact figures, consult a tax professional or mortgage adviser.</p>
+            <p><strong>How accurate are the results?</strong> Our calculators use {TAX_YEAR} rates from GOV.UK and standard lender criteria. Results are estimates — for exact figures, consult a tax professional or mortgage adviser.</p>
             <p><strong>Do you cover Scotland and Wales?</strong> Currently our stamp duty calculator covers England and Northern Ireland (SDLT). Scotland (LBTT) and Wales (LTT) calculators are coming soon.</p>
             <p><strong>Can I use these on mobile?</strong> Yes, all calculators are fully responsive and work on any device.</p>
           </Fade>
         </div>
       </section>
-
-      {/* AD SLOT 3 */}
-      <div style={S.adSlot}>
-        <div style={S.adPlaceholder}>— Ad —</div>
-      </div>
 
       {/* FOOTER */}
       <footer style={S.footer}>
@@ -244,11 +213,7 @@ export default function Homepage() {
             <span style={{ ...S.logoName, color: "#999" }}>UKTaxCalcs</span>
             <span style={{ ...S.logoDot, color: "#7c6a4f" }}>.co.uk</span>
           </div>
-          <div style={S.footerLinks}>
-            <a href="#" style={S.footerLink}>Privacy</a>
-            <a href="#" style={S.footerLink}>Terms</a>
-            <a href="#" style={S.footerLink}>Contact</a>
-          </div>
+          <PageLinks />
           <p style={S.footerCopy}>© 2026 UKTaxCalcs.co.uk — Free UK tax calculators. Not financial advice.</p>
         </div>
       </footer>
@@ -304,22 +269,12 @@ const S = {
   upcomingItem: { display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", background: "#fff", borderRadius: 100, border: "1px solid #eae6df", fontSize: 14, color: "#555", fontWeight: 500 },
   upcomingDot: { width: 6, height: 6, borderRadius: "50%", background: "#d4c9b8" },
 
-  newsletter: { maxWidth: 400, margin: "0 auto", textAlign: "center" },
-  nlText: { fontSize: 14, color: "#777", marginBottom: 12 },
-  nlForm: { display: "flex", gap: 8 },
-  nlInput: { flex: 1, padding: "12px 14px", border: "1px solid #ddd", borderRadius: 10, fontSize: 14, outline: "none", fontFamily: "'Karla', sans-serif", background: "#fff" },
-  nlBtn: { padding: "12px 20px", background: "#1a1a1a", color: "#fff", border: "none", borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "'Karla', sans-serif" },
-  nlSuccess: { fontSize: 15, color: "#2d6a4f", fontWeight: 600 },
 
   seoContent: { maxWidth: 680, margin: "0 auto", fontSize: 15, color: "#555", lineHeight: 1.8 },
   seoSubtitle: { fontFamily: "'Instrument Serif', serif", fontSize: 22, color: "#1a1a1a", margin: "24px 0 12px" },
 
-  adSlot: { maxWidth: 960, margin: "0 auto", padding: "16px 24px" },
-  adPlaceholder: { background: "#f0ede8", borderRadius: 8, padding: "20px", textAlign: "center", fontSize: 12, color: "#bbb", fontWeight: 600, letterSpacing: "0.08em" },
 
   footer: { borderTop: "1px solid #eae6df", padding: "32px 24px", marginTop: 32 },
   footerInner: { maxWidth: 960, margin: "0 auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 },
-  footerLinks: { display: "flex", gap: 20 },
-  footerLink: { fontSize: 13, color: "#999" },
   footerCopy: { fontSize: 12, color: "#bbb", textAlign: "center" },
 };

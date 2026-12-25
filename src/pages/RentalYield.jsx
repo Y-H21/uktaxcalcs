@@ -1,6 +1,8 @@
 import { useState } from "react";
+import PageLinks from "../components/PageLinks";
+import PageMeta from "../components/PageMeta";
 
-const fmt = (n) => "£" + Math.round(n).toLocaleString("en-GB");
+const fmt = (amount) => (Math.round(amount) < 0 ? "-£" : "£") + Math.round(Math.abs(amount)).toLocaleString("en-GB");
 const pct = (n) => n.toFixed(2) + "%";
 
 export default function RentalYieldCalc() {
@@ -36,6 +38,11 @@ export default function RentalYieldCalc() {
 
   return (
     <div style={S.page}>
+      <PageMeta
+        title="Rental Yield Calculator | UKTaxCalcs.co.uk"
+        description="Calculate gross yield, net yield and monthly cashflow for a UK buy-to-let property."
+        path="/rental-yield"
+      />
       <style>{css}</style>
       <div style={S.container}>
         <div style={S.header}>
@@ -125,7 +132,7 @@ export default function RentalYieldCalc() {
             </div>
           </div>
 
-          {netYield >= 5 && <div style={S.good}>Strong yield — this property looks like a solid investment on paper.</div>}
+          {netYield >= 5 && <div style={S.good}>Higher yield, before tax, buying costs and unexpected repairs.</div>}
           {netYield >= 3 && netYield < 5 && <div style={S.ok}>Moderate yield — typical for many UK cities. Cashflow may be tight.</div>}
           {netYield < 3 && netYield > 0 && <div style={S.warn}>Low yield — consider whether capital appreciation makes up for weak cashflow.</div>}
         </div>
@@ -137,6 +144,7 @@ export default function RentalYieldCalc() {
         </div>
 
         <div style={S.footer}>For illustrative purposes only. Does not include stamp duty surcharge, legal fees, or tax on rental income.</div>
+        <PageLinks />
       </div>
     </div>
   );
@@ -160,9 +168,9 @@ const S = {
   inputWrap: { display: "flex", alignItems: "center", background: "#f9f7f4", borderRadius: 10, border: "2px solid #e8e4de" },
   pfx: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700, color: "#065f46" },
   sfx: { padding: "0 12px 0 0", fontSize: 14, fontWeight: 600, color: "#999" },
-  input: { flex: 1, padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", outline: "none", fontFamily: "'Karla', sans-serif" },
+  input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", outline: "none", fontFamily: "'Karla', sans-serif" },
   row: { display: "flex", gap: 10 },
-  field: { flex: 1 },
+  field: { flex: 1, minWidth: 0 },
   results: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 24 },
   rCard: { borderRadius: 12, padding: "14px", textAlign: "center" },
   rLabel: { fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 },

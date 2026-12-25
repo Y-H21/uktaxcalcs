@@ -133,3 +133,40 @@ export const PAYMENTS_ON_ACCOUNT = {
   minimumBill: 1000,
   maximumShareTaxedAtSource: 0.8,
 };
+
+// Who has to join Making Tax Digital for Income Tax, and when. Highest threshold first.
+// https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax
+export const MAKING_TAX_DIGITAL_STAGES = [
+  { threshold: 50000, incomeYear: "2024/25", startDate: "6 April 2026", firstUpdate: "7 August 2026" },
+  { threshold: 30000, incomeYear: "2025/26", startDate: "6 April 2027", firstUpdate: "7 August 2027" },
+  { threshold: 20000, incomeYear: "2026/27", startDate: "6 April 2028", firstUpdate: "7 August 2028" },
+];
+
+// England's landlord register ("Register your rental property").
+// https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-landlords
+export const LANDLORD_REGISTER = {
+  yearlyFee: 65,
+  serviceOpened: "2026-12-15",
+  chargingStarts: "2027-11-15",
+  regions: [
+    { id: "west-midlands", name: "West Midlands", places: "Birmingham, Coventry, Stoke-on-Trent", opens: "2026-12-15", deadline: "2027-03-14" },
+    { id: "east-of-england", name: "East of England", places: "Norwich, Cambridge, Luton, Southend", opens: "2027-01-15", deadline: "2027-04-14" },
+    { id: "east-midlands", name: "East Midlands", places: "Nottingham, Leicester, Derby", opens: "2027-02-15", deadline: "2027-05-14" },
+    { id: "south-east", name: "South East", places: "Brighton, Oxford, Southampton, Kent", opens: "2027-03-15", deadline: "2027-06-14" },
+    { id: "yorkshire", name: "Yorkshire and Humberside", places: "Leeds, Sheffield, Hull, York", opens: "2027-04-15", deadline: "2027-07-14" },
+    { id: "north-west", name: "North West", places: "Manchester, Liverpool, Preston", opens: "2027-05-15", deadline: "2027-08-14" },
+    { id: "north-east", name: "North East", places: "Newcastle, Sunderland, Durham", opens: "2027-06-15", deadline: "2027-09-14" },
+    { id: "london", name: "London", places: "all London boroughs", opens: "2027-07-15", deadline: "2027-10-14" },
+    { id: "south-west", name: "South West", places: "Bristol, Plymouth, Exeter, Bournemouth", opens: "2027-08-15", deadline: "2027-11-14" },
+  ],
+};
+
+// Tax on rental profit from 6 April 2027 in England, Wales and Northern Ireland.
+// Mortgage interest relief is given at the property basic rate.
+// "enacted" is the law today: https://www.legislation.gov.uk/ukpga/2026/11/section/7
+// "announced" is Budget 2026 and needs Finance Bill 2026-27 to pass:
+// https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar
+export const PROPERTY_TAX_2027 = {
+  announced: { basicRate: 0.24, higherRate: 0.44, additionalRate: 0.49 },
+  enacted: { basicRate: 0.22, higherRate: 0.42, additionalRate: 0.47 },
+};

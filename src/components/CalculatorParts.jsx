@@ -56,6 +56,32 @@ export function PercentInput({ label, value, onChange, accentColor }) {
   );
 }
 
+export function SelectInput({ label, options, value, onChange }) {
+  const inputId = useId();
+  return (
+    <div>
+      <label htmlFor={inputId} style={styles.label}>{label}</label>
+      <div style={{ position: "relative" }}>
+        <select id={inputId} value={value} onChange={(event) => onChange(event.target.value)} style={{ ...styles.select, paddingRight: 40, textOverflow: "ellipsis" }}>
+          {options.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+        </select>
+        <span aria-hidden="true" style={styles.selectArrow}>▾</span>
+      </div>
+    </div>
+  );
+}
+
+export function DateInput({ label, hint, value, onChange, min, max }) {
+  const inputId = useId();
+  return (
+    <div>
+      <label htmlFor={inputId} style={styles.label}>{label}</label>
+      <input id={inputId} type="date" value={value} min={min} max={max} onChange={(event) => onChange(event.target.value)} style={styles.select} />
+      {hint && <p style={styles.hint}>{hint}</p>}
+    </div>
+  );
+}
+
 export function ToggleGroup({ label, options, selected, onSelect }) {
   const labelId = useId();
   return (
@@ -104,7 +130,7 @@ export const calculatorCss = `
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #f5f0eb; }
   input { outline: none; }
-  .money-box:focus-within, button:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+  .money-box:focus-within, button:focus-visible, select:focus-visible, input[type="date"]:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
 `;
 
 export const styles = {
@@ -121,6 +147,9 @@ export const styles = {
   prefix: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700 },
   suffix: { padding: "0 12px 0 0", fontSize: 18, fontWeight: 700 },
   input: { flex: 1, minWidth: 0, width: "100%", padding: 12, fontSize: 18, fontWeight: 700, border: "none", background: "transparent", fontFamily: "'Karla', sans-serif", color: "#1a1a1a" },
+  select: { display: "block", width: "100%", minWidth: 0, minHeight: 50, padding: 12, fontSize: 16, fontWeight: 700, borderRadius: 10, border: "2px solid #e8e4de", background: "#f9f7f4", fontFamily: "'Karla', sans-serif", color: "#1a1a1a", WebkitAppearance: "none", appearance: "none" },
+  selectArrow: { position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", fontSize: 18, pointerEvents: "none" },
+  list: { paddingLeft: 20, fontSize: 15, color: "#4a4a4a", lineHeight: 1.7, marginBottom: 10 },
   toggleRow: { display: "flex", gap: 8 },
   toggle: { flex: 1, padding: "12px 6px", fontSize: 13, fontWeight: 600, border: "2px solid #e8e4de", borderRadius: 10, background: "#f9f7f4", color: "#5c5c5c", cursor: "pointer", fontFamily: "'Karla', sans-serif" },
   toggleActive: { background: "#1a1a1a", color: "#fff", border: "2px solid #1a1a1a" },

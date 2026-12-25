@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  calculateLandlordTaxRise,
+  calculateRegisterFee,
+  checkMakingTaxDigital,
   calculateClass4NI,
   calculateContractorPay,
   calculateCorporationTax,
@@ -226,4 +229,48 @@ test("master's loan on contractor, side hustle and Self Assessment", () => {
   const taxReturn = calculateSelfAssessment({ ...emptyReturn, employmentSalary: 30000, tradingIncome: 11000, hasPostgraduateLoan: true });
   assertPounds(taxReturn.postgraduateLoan, 600);
   assertPounds(taxReturn.paymentOnAccount, 1000);
+});
+
+test("Making Tax Digital: income has to be more than the threshold", () => {
+  assert.equal(checkMakingTaxDigital(20000, 10000).mustJoinIn2027, false);
+  assert.equal(checkMakingTaxDigital(20000, 10001).mustJoinIn2027, true);
+  assert.equal(checkMakingTaxDigital(20000, 10001).stage.startDate, "6 April 2027");
+  assert.equal(checkMakingTaxDigital(25000, 0).stage.startDate, "6 April 2028");
+  assert.equal(checkMakingTaxDigital(20000, 0).stage, null);
+  assert.equal(checkMakingTaxDigital(50001, 0).mayAlreadyBeIn, true);
+});
+
+test("landlord register fee matches both GOV.UK examples", () => {
+  assertPounds(calculateRegisterFee("2026-12-15").feePerProperty, 5.34);
+  assert.equal(calculateRegisterFee("2026-12-15").renewalDate, "2027-12-15");
+  assertPounds(calculateRegisterFee("2027-06-25").feePerProperty, 39.6);
+  assertPounds(calculateRegisterFee("2027-06-25", 3).firstPayment, 118.8);
+  assertPounds(calculateRegisterFee("2027-11-15").feePerProperty, 65);
+  assertPounds(calculateRegisterFee("2027-12-01").feePerProperty, 65);
+});
+
+const landlord = { otherIncome: 30000, rentReceived: 15000, rentalCosts: 3000, mortgageInterest: 5000, rateChoice: "announced" };
+
+test("landlord tax from April 2027", () => {
+  const basic = calculateLandlordTaxRise(landlord);
+  assertPounds(basic.now.tax, 1400);
+  assertPounds(basic.from2027.tax, 1680);
+  assertPounds(basic.extraTax, 280);
+  assertPounds(calculateLandlordTaxRise({ ...landlord, rateChoice: "enacted" }).extraTax, 140);
+  const higher = calculateLandlordTaxRise({ ...landlord, otherIncome: 60000 });
+  assertPounds(higher.now.tax, 3800);
+  assertPounds(higher.from2027.tax, 4080);
+});
+
+test("landlord tax: allowance, band edges and no profit", () => {
+  // £2,000 of unused allowance comes off the rent
+  assertPounds(calculateLandlordTaxRise({ ...landlord, otherIncome: 10570, mortgageInterest: 0 }).from2027.tax, 2400);
+  // Rent only, so everything under £12,570 is tax free
+  assertPounds(calculateLandlordTaxRise({ ...landlord, otherIncome: 0 }).extraTax, 0);
+  // £5,000 of the profit falls in the basic band and £7,000 in the higher band
+  assertPounds(calculateLandlordTaxRise({ ...landlord, otherIncome: 45270, mortgageInterest: 0 }).from2027.tax, 5000 * 0.24 + 7000 * 0.44);
+  assertPounds(calculateLandlordTaxRise({ ...landlord, rentalCosts: 20000 }).extraTax, 0);
+  // Current-year tax agrees with the main income tax calculation
+  const over100k = calculateLandlordTaxRise({ ...landlord, otherIncome: 95000, mortgageInterest: 0 });
+  assertPounds(over100k.now.tax, calculateIncomeTax(107000) - calculateIncomeTax(95000));
 });

@@ -5,8 +5,11 @@ import {
   EMPLOYEE_NI,
   EMPLOYER_NI,
   INCOME_TAX,
+  LANDLORD_REGISTER,
+  MAKING_TAX_DIGITAL_STAGES,
   PAYMENTS_ON_ACCOUNT,
   POSTGRADUATE_LOAN,
+  PROPERTY_TAX_2027,
   SCOTTISH_INCOME_TAX_BANDS,
   SELF_ASSESSMENT_YEARS,
   STAMP_DUTY,
@@ -379,4 +382,88 @@ export function calculateMortgage(amountBorrowed, annualRate, termYears) {
       : amountBorrowed / numberOfPayments;
   const total = monthly * numberOfPayments;
   return { monthly, total, interest: total - amountBorrowed };
+}
+
+// ---------- Making Tax Digital ----------
+
+// Uses the 2025/26 tax return, which decides who joins in April 2027.
+// Qualifying income is money in before expenses, and has to be more than the threshold.
+export function checkMakingTaxDigital(selfEmployedIncome, rentReceived) {
+  const qualifyingIncome = selfEmployedIncome + rentReceived;
+  const [, stage2027, stage2028] = MAKING_TAX_DIGITAL_STAGES;
+  let stage = null;
+  if (qualifyingIncome > stage2027.threshold) stage = stage2027;
+  else if (qualifyingIncome > stage2028.threshold) stage = stage2028;
+  return {
+    qualifyingIncome,
+    stage,
+    mustJoinIn2027: stage === stage2027,
+    mayAlreadyBeIn: qualifyingIncome > MAKING_TAX_DIGITAL_STAGES[0].threshold,
+  };
+}
+
+// ---------- Landlord register ----------
+
+const MILLISECONDS_IN_A_DAY = 24 * 60 * 60 * 1000;
+const readDate = (dateText) => new Date(`${dateText}T00:00:00Z`);
+
+export function daysBetween(startDate, endDate) {
+  return Math.round((readDate(endDate) - readDate(startDate)) / MILLISECONDS_IN_A_DAY);
+}
+
+export function addOneYear(dateText) {
+  const date = readDate(dateText);
+  date.setUTCFullYear(date.getUTCFullYear() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+// GOV.UK's formula: (fee / days in the year) x (days until renewal - free days), rounded down to the penny.
+export function calculateRegisterFee(registrationDate, numberOfProperties = 1) {
+  const renewalDate = addOneYear(registrationDate);
+  const daysInYear = daysBetween(registrationDate, renewalDate);
+  const freeDays = Math.max(daysBetween(registrationDate, LANDLORD_REGISTER.chargingStarts), 0);
+  const chargedDays = daysInYear - freeDays;
+  const feePerProperty = Math.floor((LANDLORD_REGISTER.yearlyFee * chargedDays * 100) / daysInYear) / 100;
+  return {
+    renewalDate, chargedDays, freeDays, feePerProperty,
+    firstPayment: feePerProperty * numberOfProperties,
+    yearlyPayment: LANDLORD_REGISTER.yearlyFee * numberOfProperties,
+  };
+}
+
+// ---------- Landlord tax from April 2027 ----------
+
+function calculateRentTax(otherIncome, rentalProfit, mortgageInterest, propertyRates) {
+  const totalIncome = otherIncome + rentalProfit;
+  const personalAllowance = getPersonalAllowance(totalIncome);
+
+  // The allowance comes off other income first, then rent is taxed on top of it.
+  const taxableOther = Math.max(otherIncome - personalAllowance, 0);
+  const taxableTotal = Math.max(totalIncome - personalAllowance, 0);
+  const rentBetween = (bandStart, bandEnd) =>
+    Math.max(Math.min(taxableTotal, bandEnd) - Math.max(taxableOther, bandStart), 0);
+  const taxOnRent =
+    rentBetween(0, INCOME_TAX.basicBandWidth) * propertyRates.basicRate +
+    rentBetween(INCOME_TAX.basicBandWidth, INCOME_TAX.higherBandLimit) * propertyRates.higherRate +
+    rentBetween(INCOME_TAX.higherBandLimit, Infinity) * propertyRates.additionalRate;
+
+  const totalTax = calculateTaxOnTaxableIncome(taxableOther) + taxOnRent;
+  const interestThatCounts = Math.min(mortgageInterest, rentalProfit, taxableTotal);
+  const interestRelief = Math.min(interestThatCounts * propertyRates.basicRate, totalTax);
+  // Includes any tax-free allowance lost because the rent takes income over £100,000.
+  const taxBeforeRelief = totalTax - calculateIncomeTax(otherIncome);
+  return { taxBeforeRelief, interestRelief, tax: taxBeforeRelief - interestRelief };
+}
+
+export function calculateLandlordTaxRise({ otherIncome, rentReceived, rentalCosts, mortgageInterest, rateChoice }) {
+  const rentalProfit = Math.max(rentReceived - rentalCosts, 0);
+  const now = calculateRentTax(otherIncome, rentalProfit, mortgageInterest, INCOME_TAX);
+  const from2027 = calculateRentTax(otherIncome, rentalProfit, mortgageInterest, PROPERTY_TAX_2027[rateChoice]);
+  const cashBeforeTax = rentReceived - rentalCosts - mortgageInterest;
+  return {
+    rentalProfit, now, from2027, cashBeforeTax,
+    extraTax: from2027.tax - now.tax,
+    keptNow: cashBeforeTax - now.tax,
+    keptFrom2027: cashBeforeTax - from2027.tax,
+  };
 }

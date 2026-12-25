@@ -144,6 +144,7 @@ export default function RentalYieldCalc() {
         </div>
 
         <div style={S.footer}>For illustrative purposes only. Does not include stamp duty surcharge, legal fees, or tax on rental income.</div>
+        <p style={{ textAlign: "center", fontSize: 15, lineHeight: 1.6, marginTop: 16 }}>Tax on rent is due to rise in April 2027. <a href="/landlord-tax-2027">See what it could cost you</a>.</p>
         <PageLinks />
       </div>
     </div>

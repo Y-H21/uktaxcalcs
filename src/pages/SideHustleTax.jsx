@@ -136,6 +136,7 @@ export default function SideHustleTaxCalc() {
           <p style={S.infoText}>If you earn over £1,000 from self-employment alongside a PAYE job, you need to register for Self Assessment and file a tax return. Your side income is taxed on top of your employment income, so it falls into whatever band your salary puts you in.</p>
           <p style={S.infoText}>You can either use the £1,000 trading allowance (no receipts needed) or deduct actual business expenses — whichever gives you a lower tax bill. You'll also pay Class 4 National Insurance on profits above £12,570. You no longer have to pay Class 2.</p>
           <p style={S.infoText}>If you have a student or master's loan, your side profit counts towards your repayments too. HMRC collects the extra through your tax return. There's no monthly bill for side income: the monthly view shows how much to put aside.</p>
+          <p style={S.infoText}>From 6 April 2027 the trading allowance is due to rise from £1,000 to £3,000. It was announced in the October 2026 Budget, but Parliament still has to approve it. This calculator uses today's £1,000.</p>
           <h3 style={S.infoSub}>Common Allowable Expenses</h3>
           <p style={S.infoText}>Equipment and tools, software subscriptions, web hosting, marketing costs, phone and internet (business proportion), home office costs (a flat £10 to £26 a month if you work from home 25 hours or more a month), travel, professional development, and accountancy fees.</p>
         </div>

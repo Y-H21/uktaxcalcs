@@ -9,6 +9,9 @@ const LINKS = [
   { path: "/contractor", label: "Contractor pay" },
   { path: "/rental-yield", label: "Rental yield" },
   { path: "/side-hustle-tax", label: "Side hustle tax" },
+  { path: "/making-tax-digital", label: "Making Tax Digital" },
+  { path: "/landlord-register", label: "Landlord register" },
+  { path: "/landlord-tax-2027", label: "Landlord tax 2027" },
   { path: "/privacy", label: "Privacy" },
 ];
 

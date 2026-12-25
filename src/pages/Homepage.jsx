@@ -1,4 +1,3 @@
-import { useState, useEffect, useRef } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
 import { TAX_YEAR } from "../lib/taxRates";
@@ -50,7 +49,7 @@ const TOOLS = [
     desc: "Calculate SDLT for England & Northern Ireland. Covers standard, first-time buyer, and additional property rates.",
     icon: "🏠",
     tag: "Home buyers",
-    color: "#7c6a4f",
+    color: "#0b7a4b",
   },
   {
     slug: "/mortgage",
@@ -95,33 +94,6 @@ const UPCOMING = [
 ];
 
 
-function useInView() {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setVisible(true); }, { threshold: 0.1 });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-  return [ref, visible];
-}
-
-function Fade({ children, delay = 0, style = {} }) {
-  const [ref, visible] = useInView();
-  return (
-    <div ref={ref} style={{
-      ...style,
-      opacity: visible ? 1 : 0,
-      transform: visible ? "translateY(0)" : "translateY(20px)",
-      transition: `opacity 0.6s ease ${delay}s, transform 0.6s ease ${delay}s`,
-    }}>
-      {children}
-    </div>
-  );
-}
-
 export default function Homepage() {
   return (
     <div style={S.page}>
@@ -135,11 +107,7 @@ export default function Homepage() {
       {/* NAV */}
       <nav style={S.nav}>
         <div style={S.navInner}>
-          <div style={S.logo}>
-            <span style={S.logoMark}>⬡</span>
-            <span style={S.logoName}>UKTaxCalcs</span>
-            <span style={S.logoDot}>.co.uk</span>
-          </div>
+          <img src="/logo.webp" alt="UKTaxCalcs" width="155" height="38" style={{ display: "block" }} />
           <div style={S.navRight}>
             <a href="#tools" style={S.navLink}>Tools</a>
             <a href="#about" style={S.navLink}>About</a>
@@ -149,35 +117,35 @@ export default function Homepage() {
 
       {/* HERO */}
       <section style={S.hero}>
-        <Fade>
+        <div>
           <p style={S.heroEyebrow}>Free UK tax & property calculators</p>
-        </Fade>
-        <Fade delay={0.08}>
+        </div>
+        <div>
           <h1 style={S.heroTitle}>
             Know your numbers<br />
             <span style={S.heroAccent}>before you commit.</span>
           </h1>
-        </Fade>
-        <Fade delay={0.16}>
+        </div>
+        <div>
           <p style={S.heroSub}>
             Income tax, Self Assessment, stamp duty, mortgage affordability, contractor pay, rental yields, and side hustle tax — calculated in seconds. No sign-up. No nonsense.
           </p>
-        </Fade>
-        <Fade delay={0.24}>
+        </div>
+        <div>
           <a href="#tools" style={S.heroCta}>Explore calculators ↓</a>
-        </Fade>
+        </div>
       </section>
 
       {/* TOOLS GRID */}
       <section id="tools" style={S.section}>
-        <Fade>
+        <div>
           <p style={S.sectionEyebrow}>CALCULATORS</p>
           <h2 style={S.sectionTitle}>Pick your calculator.</h2>
-        </Fade>
+        </div>
 
         <div style={S.grid}>
           {TOOLS.map((tool, i) => (
-            <Fade key={i} delay={i * 0.06} style={{ display: "flex" }}>
+            <div key={i} style={{ display: "flex" }}>
               <a href={tool.slug} style={S.card}>
                 <div style={S.cardTop}>
                   <span style={S.cardIcon}>{tool.icon}</span>
@@ -189,25 +157,25 @@ export default function Homepage() {
                   Calculate now →
                 </span>
               </a>
-            </Fade>
+            </div>
           ))}
         </div>
       </section>
 
       {/* COMING SOON */}
       <section style={{ ...S.section, background: "#f9f7f4", maxWidth: "100%", padding: "64px 24px" }}>
-        <Fade>
+        <div>
           <p style={S.sectionEyebrow}>COMING SOON</p>
           <h2 style={S.sectionTitle}>More calculators on the way.</h2>
-        </Fade>
+        </div>
         <div style={S.upcoming}>
           {UPCOMING.map((item, i) => (
-            <Fade key={i} delay={i * 0.04}>
+            <div key={i}>
               <div style={S.upcomingItem}>
                 <span style={S.upcomingDot} />
                 {item}
               </div>
-            </Fade>
+            </div>
           ))}
         </div>
 
@@ -215,43 +183,39 @@ export default function Homepage() {
 
       {/* SEO CONTENT */}
       <section id="about" style={S.section}>
-        <Fade>
+        <div>
           <h2 style={S.sectionTitle}>About UKTaxCalcs</h2>
-        </Fade>
+        </div>
         <div style={S.seoContent}>
-          <Fade>
+          <div>
             <p>
               UKTaxCalcs.co.uk provides free, accurate financial calculators for anyone navigating the UK tax system. Whether you're buying your first home, working as a contractor, investing in buy-to-let property, or earning extra income from a side hustle — our tools help you understand exactly what you'll pay and what you'll keep.
             </p>
-          </Fade>
-          <Fade delay={0.05}>
+          </div>
+          <div>
             <p>
               All calculators are updated for the {TAX_YEAR} tax year using rates published on GOV.UK. We cover income tax and take-home pay across the UK, Self Assessment for England, Wales and Northern Ireland, Stamp Duty Land Tax (SDLT) for England and Northern Ireland, mortgage affordability based on standard lender criteria, contractor take-home pay for both inside and outside IR35 arrangements, rental yield analysis for buy-to-let investors, and self-employment tax for side hustles and freelance work.
             </p>
-          </Fade>
-          <Fade delay={0.1}>
+          </div>
+          <div>
             <p>
               Our tools are designed to be simple, fast, and mobile-friendly. No sign-up required, and the numbers you enter stay in your browser. Just enter your numbers and get instant results with full breakdowns. While our calculators provide helpful estimates, they should not be treated as financial advice — always consult a qualified professional for decisions involving significant sums.
             </p>
-          </Fade>
-          <Fade delay={0.15}>
+          </div>
+          <div>
             <h3 style={S.seoSubtitle}>Frequently Asked Questions</h3>
             <p><strong>Are these calculators free?</strong> Yes, completely free with no sign-up required.</p>
             <p><strong>How accurate are the results?</strong> Our calculators use {TAX_YEAR} rates from GOV.UK and standard lender criteria. Results are estimates — for exact figures, consult a tax professional or mortgage adviser.</p>
             <p><strong>Do you cover Scotland and Wales?</strong> Currently our stamp duty calculator covers England and Northern Ireland (SDLT). Scotland (LBTT) and Wales (LTT) calculators are coming soon.</p>
             <p><strong>Can I use these on mobile?</strong> Yes, all calculators are fully responsive and work on any device.</p>
-          </Fade>
+          </div>
         </div>
       </section>
 
       {/* FOOTER */}
       <footer style={S.footer}>
         <div style={S.footerInner}>
-          <div style={S.logo}>
-            <span style={S.logoMark}>⬡</span>
-            <span style={{ ...S.logoName, color: "#999" }}>UKTaxCalcs</span>
-            <span style={{ ...S.logoDot, color: "#7c6a4f" }}>.co.uk</span>
-          </div>
+          <img src="/logo.webp" alt="UKTaxCalcs" width="155" height="38" style={{ display: "block" }} />
           <PageLinks />
           <p style={S.footerCopy}>© 2026 UKTaxCalcs.co.uk — Free UK tax calculators. Not financial advice.</p>
         </div>
@@ -271,24 +235,20 @@ const css = `
 const S = {
   page: { fontFamily: "'Karla', sans-serif", background: "#faf8f5", color: "#1a1a1a", overflowX: "hidden" },
 
-  nav: { position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, background: "rgba(250,248,245,0.9)", backdropFilter: "blur(12px)", borderBottom: "1px solid #eae6df" },
+  nav: { position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, background: "rgba(255,255,255,0.95)", backdropFilter: "blur(12px)", borderBottom: "3px solid #ffc21a" },
   navInner: { maxWidth: 960, margin: "0 auto", padding: "14px 24px", display: "flex", justifyContent: "space-between", alignItems: "center" },
-  logo: { display: "flex", alignItems: "center", gap: 5 },
-  logoMark: { fontSize: 18, color: "#7c6a4f" },
-  logoName: { fontFamily: "'Instrument Serif', serif", fontSize: 18, fontWeight: 400, color: "#1a1a1a" },
-  logoDot: { fontFamily: "'Instrument Serif', serif", fontSize: 18, color: "#7c6a4f" },
   navRight: { display: "flex", gap: 20 },
-  navLink: { fontSize: 14, fontWeight: 600, color: "#888" },
+  navLink: { fontSize: 14, fontWeight: 600, color: "#0b3b2e" },
 
   hero: { maxWidth: 680, margin: "0 auto", padding: "140px 24px 64px", textAlign: "center" },
-  heroEyebrow: { fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#7c6a4f", marginBottom: 16 },
+  heroEyebrow: { fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#0b7a4b", marginBottom: 16 },
   heroTitle: { fontFamily: "'Instrument Serif', serif", fontSize: "clamp(32px, 6vw, 52px)", fontWeight: 400, lineHeight: 1.12, color: "#1a1a1a", marginBottom: 20, letterSpacing: "-0.01em" },
-  heroAccent: { color: "#7c6a4f" },
-  heroSub: { fontSize: 17, lineHeight: 1.65, color: "#777", maxWidth: 500, margin: "0 auto 28px" },
-  heroCta: { display: "inline-block", padding: "13px 28px", background: "#1a1a1a", color: "#fff", borderRadius: 10, fontSize: 15, fontWeight: 700 },
+  heroAccent: { color: "#0b7a4b" },
+  heroSub: { fontSize: 17, lineHeight: 1.65, color: "#5c5c5c", maxWidth: 500, margin: "0 auto 28px" },
+  heroCta: { display: "inline-block", padding: "13px 28px", background: "#0b3b2e", color: "#fff", borderRadius: 10, fontSize: 15, fontWeight: 700 },
 
   section: { maxWidth: 960, margin: "0 auto", padding: "64px 24px" },
-  sectionEyebrow: { fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#7c6a4f", marginBottom: 8, textAlign: "center" },
+  sectionEyebrow: { fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#0b7a4b", marginBottom: 8, textAlign: "center" },
   sectionTitle: { fontFamily: "'Instrument Serif', serif", fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 400, color: "#1a1a1a", textAlign: "center", marginBottom: 36 },
 
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 },
@@ -301,12 +261,12 @@ const S = {
   cardIcon: { fontSize: 28 },
   cardTag: { fontSize: 10, fontWeight: 700, letterSpacing: "0.04em", padding: "3px 8px", borderRadius: 100, textTransform: "uppercase" },
   cardTitle: { fontSize: 18, fontWeight: 700, color: "#1a1a1a", marginBottom: 8, fontFamily: "'Karla', sans-serif" },
-  cardDesc: { fontSize: 14, color: "#777", lineHeight: 1.6, flex: 1, marginBottom: 14 },
+  cardDesc: { fontSize: 14, color: "#5c5c5c", lineHeight: 1.6, flex: 1, marginBottom: 14 },
   cardLink: { fontSize: 14, fontWeight: 700 },
 
   upcoming: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, maxWidth: 600, margin: "0 auto 32px" },
   upcomingItem: { display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", background: "#fff", borderRadius: 100, border: "1px solid #eae6df", fontSize: 14, color: "#555", fontWeight: 500 },
-  upcomingDot: { width: 6, height: 6, borderRadius: "50%", background: "#d4c9b8" },
+  upcomingDot: { width: 6, height: 6, borderRadius: "50%", background: "#ffc21a" },
 
 
   seoContent: { maxWidth: 680, margin: "0 auto", fontSize: 15, color: "#555", lineHeight: 1.8 },
@@ -315,5 +275,5 @@ const S = {
 
   footer: { borderTop: "1px solid #eae6df", padding: "32px 24px", marginTop: 32 },
   footerInner: { maxWidth: 960, margin: "0 auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 },
-  footerCopy: { fontSize: 12, color: "#bbb", textAlign: "center" },
+  footerCopy: { fontSize: 12, color: "#6b6b6b", textAlign: "center" },
 };

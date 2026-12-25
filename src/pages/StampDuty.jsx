@@ -154,7 +154,7 @@ const S = {
   badge: {
     display: "inline-block",
     fontSize: 11, fontWeight: 700, letterSpacing: "0.1em",
-    color: "#7c6a4f", background: "rgba(124,106,79,0.1)",
+    color: "#0b7a4b", background: "rgba(11,122,75,0.1)",
     padding: "4px 12px", borderRadius: 100, marginBottom: 16,
   },
   title: {
@@ -171,14 +171,14 @@ const S = {
   },
   label: {
     display: "block", fontSize: 12, fontWeight: 700, letterSpacing: "0.06em",
-    color: "#999", textTransform: "uppercase", marginBottom: 8, marginTop: 20,
+    color: "#6b6b6b", textTransform: "uppercase", marginBottom: 8, marginTop: 20,
   },
   inputWrap: {
     display: "flex", alignItems: "center", background: "#f9f7f4",
     borderRadius: 10, border: "2px solid #e8e4de", overflow: "hidden",
   },
   pound: {
-    padding: "0 0 0 16px", fontSize: 22, fontWeight: 700, color: "#7c6a4f",
+    padding: "0 0 0 16px", fontSize: 22, fontWeight: 700, color: "#0b7a4b",
   },
   input: {
     flex: 1, padding: "14px 16px", fontSize: 22, fontWeight: 700,
@@ -193,30 +193,30 @@ const S = {
     fontFamily: "'Karla', sans-serif",
   },
   toggleActive: {
-    background: "#1a1a1a", color: "#fff", border: "2px solid #1a1a1a",
+    background: "#0b3b2e", color: "#fff", border: "2px solid #0b3b2e",
   },
   warning: {
     marginTop: 12, padding: "10px 14px", background: "#fef3c7",
     borderRadius: 8, fontSize: 13, color: "#92400e", lineHeight: 1.5,
   },
   resultBox: {
-    marginTop: 24, padding: 24, background: "#1a1a1a", borderRadius: 14,
+    marginTop: 24, padding: 24, background: "#0b3b2e", borderRadius: 14,
     textAlign: "center",
   },
-  resultLabel: { fontSize: 13, color: "#999", marginBottom: 4, fontWeight: 600 },
+  resultLabel: { fontSize: 13, color: "#cfe0d9", marginBottom: 4, fontWeight: 600 },
   resultValue: {
     fontFamily: "'Instrument Serif', serif",
     fontSize: 44, color: "#fff", lineHeight: 1.1,
   },
-  resultEffective: { fontSize: 14, color: "#7c6a4f", marginTop: 6, fontWeight: 600 },
+  resultEffective: { fontSize: 14, color: "#cfe0d9", marginTop: 6, fontWeight: 600 },
   breakdownSection: { marginTop: 20 },
   breakdownTitle: {
     fontSize: 12, fontWeight: 700, letterSpacing: "0.06em",
-    color: "#999", textTransform: "uppercase", marginBottom: 10,
+    color: "#6b6b6b", textTransform: "uppercase", marginBottom: 10,
   },
   breakdownHeader: {
     display: "grid", gridTemplateColumns: "2fr 1fr 1.2fr 1fr",
-    fontSize: 11, fontWeight: 700, color: "#bbb", textTransform: "uppercase",
+    fontSize: 11, fontWeight: 700, color: "#6b6b6b", textTransform: "uppercase",
     letterSpacing: "0.05em", padding: "0 0 8px", borderBottom: "1px solid #eee",
   },
   breakdownRow: {
@@ -239,6 +239,6 @@ const S = {
   },
   footer: {
     marginTop: 24, padding: "16px 0", borderTop: "1px solid #e0dbd4",
-    fontSize: 12, color: "#999", textAlign: "center", lineHeight: 1.6,
+    fontSize: 12, color: "#6b6b6b", textAlign: "center", lineHeight: 1.6,
   },
 };

@@ -24,7 +24,7 @@ export default function Privacy() {
 
         <h2 style={styles.heading}>Hosting and fonts</h2>
         <p style={styles.text}>
-          The site is hosted by Vercel and loads fonts from Google. Both receive basic technical details, such as your IP address, when you open a page.
+          The site is hosted by Vercel or Cloudflare and loads fonts from Google. Both receive basic technical details, such as your IP address, when you open a page.
         </p>
 
         <h2 style={styles.heading}>Using the results</h2>

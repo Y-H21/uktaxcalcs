@@ -100,7 +100,7 @@ export default function RentalYieldCalc() {
           </div>
 
           <div style={S.results}>
-            <div style={{ ...S.rCard, background: "#1a1a1a" }}>
+            <div style={{ ...S.rCard, background: "#0b3b2e" }}>
               <div style={S.rLabel}>Gross Yield</div>
               <div style={{ ...S.rVal, color: "#fff" }}>{pct(grossYield)}</div>
             </div>
@@ -165,10 +165,10 @@ const S = {
   title: { fontFamily: "'Instrument Serif', serif", fontSize: "clamp(26px, 5vw, 38px)", fontWeight: 400, lineHeight: 1.15, marginBottom: 8 },
   sub: { fontSize: 14, color: "#6b6b6b", lineHeight: 1.6, maxWidth: 480, margin: "0 auto" },
   card: { background: "#fff", borderRadius: 16, padding: "24px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04)" },
-  label: { display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#999", textTransform: "uppercase", marginBottom: 6, marginTop: 16 },
+  label: { display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#6b6b6b", textTransform: "uppercase", marginBottom: 6, marginTop: 16 },
   inputWrap: { display: "flex", alignItems: "center", background: "#f9f7f4", borderRadius: 10, border: "2px solid #e8e4de" },
   pfx: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700, color: "#065f46" },
-  sfx: { padding: "0 12px 0 0", fontSize: 14, fontWeight: 600, color: "#999" },
+  sfx: { padding: "0 12px 0 0", fontSize: 14, fontWeight: 600, color: "#6b6b6b" },
   input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", outline: "none", fontFamily: "'Karla', sans-serif" },
   row: { display: "flex", gap: 10 },
   field: { flex: 1, minWidth: 0 },
@@ -177,7 +177,7 @@ const S = {
   rLabel: { fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 },
   rVal: { fontFamily: "'Instrument Serif', serif", fontSize: 26 },
   breakdown: { marginTop: 20 },
-  bTitle: { fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", color: "#999", textTransform: "uppercase", marginBottom: 8 },
+  bTitle: { fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", color: "#6b6b6b", textTransform: "uppercase", marginBottom: 8 },
   bRow: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #f0ede8", fontSize: 14, color: "#555" },
   good: { marginTop: 14, padding: "10px 14px", background: "#ecfdf5", borderRadius: 8, fontSize: 13, color: "#065f46", lineHeight: 1.5 },
   ok: { marginTop: 14, padding: "10px 14px", background: "#fef3c7", borderRadius: 8, fontSize: 13, color: "#92400e", lineHeight: 1.5 },
@@ -185,5 +185,5 @@ const S = {
   info: { marginTop: 28, padding: "20px 0" },
   infoTitle: { fontFamily: "'Instrument Serif', serif", fontSize: 22, marginBottom: 12 },
   infoText: { fontSize: 14, color: "#555", lineHeight: 1.75, marginBottom: 10 },
-  footer: { marginTop: 20, padding: "14px 0", borderTop: "1px solid #e0dbd4", fontSize: 12, color: "#999", textAlign: "center", lineHeight: 1.6 },
+  footer: { marginTop: 20, padding: "14px 0", borderTop: "1px solid #e0dbd4", fontSize: 12, color: "#6b6b6b", textAlign: "center", lineHeight: 1.6 },
 };

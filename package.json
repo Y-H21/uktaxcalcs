@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/renderPage.jsx --outDir dist-server && node scripts/createPages.js",
     "preview": "vite preview",
     "test": "node --test tests/taxCalculations.test.js"
   },

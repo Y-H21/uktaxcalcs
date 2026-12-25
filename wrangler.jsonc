@@ -1,0 +1,10 @@
+{
+  // Cloudflare hosting settings. Build command: npm run build. Deploy command: npx wrangler deploy
+  "name": "uktaxcalcs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

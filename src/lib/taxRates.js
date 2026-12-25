@@ -88,3 +88,40 @@ export const STUDENT_LOANS = {
 
 // https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income
 export const TRADING_ALLOWANCE = 1000;
+
+// Bands of taxable income, after the personal allowance.
+// https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027
+export const SCOTTISH_INCOME_TAX_BANDS = [
+  { min: 0, max: 3967, rate: 0.19 },
+  { min: 3967, max: 16956, rate: 0.20 },
+  { min: 16956, max: 31092, rate: 0.21 },
+  { min: 31092, max: 62430, rate: 0.42 },
+  { min: 62430, max: 125140, rate: 0.45 },
+  { min: 125140, max: Infinity, rate: 0.48 },
+];
+
+// Figures that differ between the tax years people can file for.
+// The personal allowance, income tax bands and Class 4 rates above are the same in both years.
+// https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2025-to-2026
+// https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+export const SELF_ASSESSMENT_YEARS = {
+  "2025/26": {
+    dividendTax: { allowance: 500, basicRate: 0.0875, higherRate: 0.3375, additionalRate: 0.3935 },
+    // Plan 5 repayments had not started in this year.
+    studentLoanThresholds: { plan1: 26065, plan2: 28470, plan4: 32745 },
+    january: "31 January 2027",
+    july: "31 July 2027",
+  },
+  "2026/27": {
+    dividendTax: DIVIDEND_TAX,
+    studentLoanThresholds: STUDENT_LOANS.thresholds,
+    january: "31 January 2028",
+    july: "31 July 2028",
+  },
+};
+
+// https://www.gov.uk/understand-self-assessment-bill/payments-on-account
+export const PAYMENTS_ON_ACCOUNT = {
+  minimumBill: 1000,
+  maximumShareTaxedAtSource: 0.8,
+};

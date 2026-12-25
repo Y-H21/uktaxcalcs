@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 
 const LINKS = [
   { path: "/", label: "All calculators" },
+  { path: "/income-tax", label: "Income tax" },
+  { path: "/self-assessment", label: "Self Assessment" },
   { path: "/stamp-duty", label: "Stamp duty" },
   { path: "/mortgage", label: "Mortgage" },
   { path: "/contractor", label: "Contractor pay" },

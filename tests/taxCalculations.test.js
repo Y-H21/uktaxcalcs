@@ -8,9 +8,12 @@ import {
   calculateIncomeTax,
   calculateMortgage,
   calculateSalaryAndDividendTax,
+  calculateScottishIncomeTax,
+  calculateSelfAssessment,
   calculateSideHustleTax,
   calculateStampDuty,
   calculateStudentLoan,
+  calculateTakeHomePay,
 } from "../src/lib/taxCalculations.js";
 
 const assertPounds = (actual, expected) =>
@@ -101,4 +104,77 @@ test("side hustle", () => {
 test("mortgage repayments", () => {
   assert.equal(Math.round(calculateMortgage(200000, 4.5, 25).monthly), 1112);
   assertPounds(calculateMortgage(120000, 0, 10).monthly, 1000);
+});
+
+test("employee take-home pay", () => {
+  const employee = { pensionPercent: 0, pensionType: "sacrifice", region: "ruk", loanPlan: "none" };
+  assertPounds(calculateTakeHomePay({ ...employee, salary: 35000 }).netAnnual, 28719.6);
+  assertPounds(calculateTakeHomePay({ ...employee, salary: 60000 }).netAnnual, 45357.4);
+  assertPounds(calculateTakeHomePay({ ...employee, salary: 0 }).netAnnual, 0);
+});
+
+test("employee pension: salary sacrifice also saves NI", () => {
+  const employee = { salary: 40000, pensionPercent: 5, region: "ruk", loanPlan: "none" };
+  assertPounds(calculateTakeHomePay({ ...employee, pensionType: "sacrifice" }).netAnnual, 30879.6);
+  assertPounds(calculateTakeHomePay({ ...employee, pensionType: "standard" }).netAnnual, 30719.6);
+});
+
+test("Scottish income tax", () => {
+  assertPounds(calculateScottishIncomeTax(12570), 0);
+  assertPounds(calculateScottishIncomeTax(35000), 4501.07);
+});
+
+const emptyReturn = {
+  taxYear: "2025/26", tradingIncome: 0, tradingExpenses: 0, rentalProfit: 0, employmentSalary: 0,
+  taxPaidThroughPaye: null, dividends: 0, loanPlan: "none", paymentsAlreadyMade: 0,
+};
+
+test("Self Assessment: sole trader with payments on account", () => {
+  const result = calculateSelfAssessment({ ...emptyReturn, tradingIncome: 40000, tradingExpenses: 5000 });
+  assertPounds(result.incomeTax, 4486);
+  assertPounds(result.class4NI, 1345.8);
+  assertPounds(result.dueInJanuary, 5831.8 * 1.5);
+  assertPounds(result.dueInJuly, 5831.8 / 2);
+});
+
+test("Self Assessment: earlier payments on account come off the January bill", () => {
+  const result = calculateSelfAssessment({
+    ...emptyReturn, tradingIncome: 40000, tradingExpenses: 5000, paymentsAlreadyMade: 4000,
+  });
+  assertPounds(result.balancingPayment, 1831.8);
+  assertPounds(result.dueInJanuary, 1831.8 + 2915.9);
+});
+
+test("Self Assessment: job plus side income", () => {
+  const result = calculateSelfAssessment({ ...emptyReturn, employmentSalary: 50000, tradingIncome: 10000 });
+  assertPounds(result.payeTax, 7486);
+  assertPounds(result.totalBill, 3546);
+  assertPounds(result.paymentOnAccount, 1773);
+});
+
+test("Self Assessment: no payments on account when most tax is paid through PAYE", () => {
+  const result = calculateSelfAssessment({ ...emptyReturn, employmentSalary: 60000, tradingIncome: 4500 });
+  assertPounds(result.totalBill, 1400);
+  assert.equal(result.needsPaymentsOnAccount, false);
+  assertPounds(result.dueInJanuary, 1400);
+});
+
+test("Self Assessment: dividend rates change between the two years", () => {
+  const director = { ...emptyReturn, employmentSalary: 12570, dividends: 40000 };
+  assertPounds(calculateSelfAssessment(director).incomeTax, 4031.25);
+  assertPounds(calculateSelfAssessment({ ...director, taxYear: "2026/27" }).incomeTax, 37200 * 0.1075 + 2300 * 0.3575);
+});
+
+test("Self Assessment: student loan only covers income your employer did not", () => {
+  const result = calculateSelfAssessment({
+    ...emptyReturn, employmentSalary: 30000, tradingIncome: 11000, loanPlan: "plan2",
+  });
+  assertPounds(result.studentLoan, 900);
+  // Student loan is not part of the payments on account
+  assertPounds(result.paymentOnAccount, 1000);
+});
+
+test("Self Assessment: too much PAYE tax gives a refund", () => {
+  const result = calculateSelfAssessment({ ...emptyReturn, employmentSalary: 30000, taxPaidThroughPaye: 4000 });
+  assertPounds(result.dueInJanuary, -514);
 });

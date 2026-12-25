@@ -5,6 +5,22 @@ import { TAX_YEAR } from "../lib/taxRates";
 
 const TOOLS = [
   {
+    slug: "/income-tax",
+    title: "Income Tax Calculator",
+    desc: "See your take-home pay after income tax, National Insurance, pension and student loan. Includes Scotland.",
+    icon: "💷",
+    tag: "Employees",
+    color: "#0f766e",
+  },
+  {
+    slug: "/self-assessment",
+    title: "Self Assessment Calculator",
+    desc: "Work out what you'll owe HMRC on 31 January and 31 July, including payments on account.",
+    icon: "🧾",
+    tag: "Due 31 January",
+    color: "#b45309",
+  },
+  {
     slug: "/stamp-duty",
     title: "Stamp Duty Calculator",
     desc: "Calculate SDLT for England & Northern Ireland. Covers standard, first-time buyer, and additional property rates.",
@@ -51,7 +67,6 @@ const UPCOMING = [
   "Capital Gains Tax Calculator",
   "Student Loan Repayment Calculator",
   "Pension Calculator (SIPP vs Workplace)",
-  "Self Assessment Tax Estimator",
   "VAT Threshold Calculator",
 ];
 
@@ -88,7 +103,7 @@ export default function Homepage() {
     <div style={S.page}>
       <PageMeta
         title="Free UK Tax Calculators 2026/27 | UKTaxCalcs.co.uk"
-        description="Free UK calculators for stamp duty, mortgage affordability, contractor take-home pay, rental yield and side hustle tax. No sign-up."
+        description="Free UK calculators for income tax, Self Assessment, stamp duty, mortgage affordability, contractor take-home pay, rental yield and side hustle tax. No sign-up."
         path="/"
       />
       <style>{css}</style>
@@ -121,7 +136,7 @@ export default function Homepage() {
         </Fade>
         <Fade delay={0.16}>
           <p style={S.heroSub}>
-            Stamp duty, mortgage affordability, contractor pay, rental yields, and side hustle tax — calculated in seconds. No sign-up. No nonsense.
+            Income tax, Self Assessment, stamp duty, mortgage affordability, contractor pay, rental yields, and side hustle tax — calculated in seconds. No sign-up. No nonsense.
           </p>
         </Fade>
         <Fade delay={0.24}>
@@ -187,7 +202,7 @@ export default function Homepage() {
           </Fade>
           <Fade delay={0.05}>
             <p>
-              All calculators are updated for the {TAX_YEAR} tax year using rates published on GOV.UK. We cover Stamp Duty Land Tax (SDLT) for England and Northern Ireland, mortgage affordability based on standard lender criteria, contractor take-home pay for both inside and outside IR35 arrangements, rental yield analysis for buy-to-let investors, and self-employment tax for side hustles and freelance work.
+              All calculators are updated for the {TAX_YEAR} tax year using rates published on GOV.UK. We cover income tax and take-home pay across the UK, Self Assessment for England, Wales and Northern Ireland, Stamp Duty Land Tax (SDLT) for England and Northern Ireland, mortgage affordability based on standard lender criteria, contractor take-home pay for both inside and outside IR35 arrangements, rental yield analysis for buy-to-let investors, and self-employment tax for side hustles and freelance work.
             </p>
           </Fade>
           <Fade delay={0.1}>

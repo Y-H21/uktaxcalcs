@@ -5,6 +5,9 @@ import {
   EMPLOYEE_NI,
   EMPLOYER_NI,
   INCOME_TAX,
+  PAYMENTS_ON_ACCOUNT,
+  SCOTTISH_INCOME_TAX_BANDS,
+  SELF_ASSESSMENT_YEARS,
   STAMP_DUTY,
   STUDENT_LOANS,
   TRADING_ALLOWANCE,
@@ -40,7 +43,18 @@ export function getPersonalAllowance(totalIncome) {
 }
 
 export function calculateIncomeTax(totalIncome) {
+  return calculateTaxOnTaxableIncome(Math.max(totalIncome - getPersonalAllowance(totalIncome), 0));
+}
+
+export function calculateScottishIncomeTax(totalIncome) {
   const taxableIncome = Math.max(totalIncome - getPersonalAllowance(totalIncome), 0);
+  return SCOTTISH_INCOME_TAX_BANDS.reduce((totalTax, band) => {
+    const amountInBand = Math.max(Math.min(taxableIncome, band.max) - band.min, 0);
+    return totalTax + amountInBand * band.rate;
+  }, 0);
+}
+
+function calculateTaxOnTaxableIncome(taxableIncome) {
   const basicAmount = Math.min(taxableIncome, INCOME_TAX.basicBandWidth);
   const higherAmount = Math.max(
     Math.min(taxableIncome, INCOME_TAX.higherBandLimit) - INCOME_TAX.basicBandWidth,
@@ -55,26 +69,25 @@ export function calculateIncomeTax(totalIncome) {
   );
 }
 
-// Tax on a small salary with dividends stacked on top of it.
-export function calculateSalaryAndDividendTax(salary, dividends) {
+// Tax on salary, profits and rent, with dividends stacked on top.
+export function calculateSalaryAndDividendTax(salary, dividends, dividendRates = DIVIDEND_TAX) {
   const personalAllowance = getPersonalAllowance(salary + dividends);
   const taxableSalary = Math.max(salary - personalAllowance, 0);
   const allowanceLeft = Math.max(personalAllowance - salary, 0);
   const taxableDividends = Math.max(dividends - allowanceLeft, 0);
 
-  // The salary is always small enough here to sit inside the basic rate band.
-  const salaryTax = taxableSalary * INCOME_TAX.basicRate;
+  const salaryTax = calculateTaxOnTaxableIncome(taxableSalary);
 
   // The dividend allowance is taxed at 0% but still uses up part of the band.
-  const dividendStart = taxableSalary + Math.min(taxableDividends, DIVIDEND_TAX.allowance);
+  const dividendStart = taxableSalary + Math.min(taxableDividends, dividendRates.allowance);
   const dividendEnd = taxableSalary + taxableDividends;
   const dividendsBetween = (bandStart, bandEnd) =>
     Math.max(Math.min(dividendEnd, bandEnd) - Math.max(dividendStart, bandStart), 0);
 
   const dividendTax =
-    dividendsBetween(0, INCOME_TAX.basicBandWidth) * DIVIDEND_TAX.basicRate +
-    dividendsBetween(INCOME_TAX.basicBandWidth, INCOME_TAX.higherBandLimit) * DIVIDEND_TAX.higherRate +
-    dividendsBetween(INCOME_TAX.higherBandLimit, Infinity) * DIVIDEND_TAX.additionalRate;
+    dividendsBetween(0, INCOME_TAX.basicBandWidth) * dividendRates.basicRate +
+    dividendsBetween(INCOME_TAX.basicBandWidth, INCOME_TAX.higherBandLimit) * dividendRates.higherRate +
+    dividendsBetween(INCOME_TAX.higherBandLimit, Infinity) * dividendRates.additionalRate;
 
   return { salaryTax, dividendTax };
 }
@@ -111,8 +124,8 @@ export function calculateClass4NI(taxableProfit) {
   );
 }
 
-export function calculateStudentLoan(totalIncome, loanPlan) {
-  const repaymentThreshold = STUDENT_LOANS.thresholds[loanPlan];
+export function calculateStudentLoan(totalIncome, loanPlan, thresholds = STUDENT_LOANS.thresholds) {
+  const repaymentThreshold = thresholds[loanPlan];
   if (repaymentThreshold === undefined) return 0;
   return Math.max(totalIncome - repaymentThreshold, 0) * STUDENT_LOANS.repaymentRate;
 }
@@ -208,6 +221,85 @@ export function calculateSideHustleTax(employmentSalary, sideIncome, expenses) {
     takeHome: sideIncome - expenses - totalTax,
     effectiveRate: sideIncome > 0 ? (totalTax / sideIncome) * 100 : 0,
     needsTaxReturn: sideIncome > TRADING_ALLOWANCE,
+  };
+}
+
+// ---------- Employee take-home pay ----------
+
+export function calculateTakeHomePay({ salary, pensionPercent, pensionType, region, loanPlan }) {
+  const pension = salary * (Math.min(pensionPercent, 100) / 100);
+  const taxablePay = salary - pension;
+  // Salary sacrifice also lowers the pay that NI and student loans are worked out on.
+  const payForNI = pensionType === "sacrifice" ? taxablePay : salary;
+
+  const incomeTax = region === "scotland" ? calculateScottishIncomeTax(taxablePay) : calculateIncomeTax(taxablePay);
+  const employeeNI = calculateEmployeeNI(payForNI);
+  const studentLoan = calculateStudentLoan(payForNI, loanPlan);
+  const totalDeductions = incomeTax + employeeNI + studentLoan + pension;
+
+  return {
+    salary, pension, incomeTax, employeeNI, studentLoan, totalDeductions,
+    personalAllowance: getPersonalAllowance(taxablePay),
+    netAnnual: salary - totalDeductions,
+  };
+}
+
+// ---------- Self Assessment ----------
+
+export function calculateSelfAssessment({
+  taxYear,
+  tradingIncome,
+  tradingExpenses,
+  rentalProfit,
+  employmentSalary,
+  taxPaidThroughPaye, // null means "work it out from the salary"
+  dividends,
+  loanPlan,
+  paymentsAlreadyMade,
+}) {
+  const yearRates = SELF_ASSESSMENT_YEARS[taxYear];
+
+  const usesTradingAllowance = tradingIncome > 0 && tradingExpenses < TRADING_ALLOWANCE;
+  const tradingDeduction = usesTradingAllowance ? Math.min(TRADING_ALLOWANCE, tradingIncome) : tradingExpenses;
+  const tradingProfit = Math.max(tradingIncome - tradingDeduction, 0);
+
+  const nonDividendIncome = employmentSalary + tradingProfit + rentalProfit;
+  const { salaryTax, dividendTax } = calculateSalaryAndDividendTax(
+    nonDividendIncome,
+    dividends,
+    yearRates.dividendTax
+  );
+  const incomeTax = salaryTax + dividendTax;
+  const class4NI = calculateClass4NI(tradingProfit);
+  const payeTax = taxPaidThroughPaye ?? calculateIncomeTax(employmentSalary);
+
+  // Rent and dividends only count towards student loans when they come to more than £2,000.
+  const unearnedIncome = rentalProfit + dividends;
+  const loanIncome = employmentSalary + tradingProfit + (unearnedIncome > 2000 ? unearnedIncome : 0);
+  const loanThresholds = yearRates.studentLoanThresholds;
+  const studentLoan =
+    calculateStudentLoan(loanIncome, loanPlan, loanThresholds) -
+    calculateStudentLoan(employmentSalary, loanPlan, loanThresholds);
+
+  // Student loans are left out of payments on account.
+  const taxAndNI = incomeTax + class4NI;
+  const taxStillOwed = taxAndNI - payeTax;
+  const needsPaymentsOnAccount =
+    taxStillOwed >= PAYMENTS_ON_ACCOUNT.minimumBill &&
+    payeTax <= taxAndNI * PAYMENTS_ON_ACCOUNT.maximumShareTaxedAtSource;
+  const paymentOnAccount = needsPaymentsOnAccount ? taxStillOwed / 2 : 0;
+
+  const totalBill = taxStillOwed + studentLoan;
+  const balancingPayment = totalBill - paymentsAlreadyMade;
+
+  return {
+    tradingDeduction, tradingProfit, usesTradingAllowance,
+    totalIncome: nonDividendIncome + dividends,
+    personalAllowance: getPersonalAllowance(nonDividendIncome + dividends),
+    incomeTax, class4NI, studentLoan, payeTax, totalBill, balancingPayment,
+    needsPaymentsOnAccount, paymentOnAccount,
+    dueInJanuary: balancingPayment + paymentOnAccount,
+    dueInJuly: paymentOnAccount,
   };
 }
 

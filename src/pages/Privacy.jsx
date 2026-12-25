@@ -19,9 +19,7 @@ export default function Privacy() {
 
         <h2 style={styles.heading}>Cookies and advertising</h2>
         <p style={styles.text}>
-          We use Google AdSense to show adverts. Google and its partners may use cookies or similar technology to show and measure ads.
-          You can read <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites like this one</a> and
-          manage your choices in <a href="https://myadcenter.google.com/">Google's My Ad Centre</a>.
+          We don't currently show adverts or set advertising cookies. If that changes, we will update this page and ask for your consent first.
         </p>
 
         <h2 style={styles.heading}>Hosting and fonts</h2>

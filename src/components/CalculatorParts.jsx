@@ -78,6 +78,16 @@ export function ToggleGroup({ label, options, selected, onSelect }) {
   );
 }
 
+export const YES_NO = [
+  { id: "no", label: "No" },
+  { id: "yes", label: "Yes" },
+];
+
+export const PAY_VIEWS = [
+  { id: "monthly", label: "Monthly" },
+  { id: "yearly", label: "Yearly" },
+];
+
 export function ResultRow({ label, amount, isDeduction = false, isTotal = false }) {
   return (
     <div style={{ ...styles.resultRow, ...(isTotal ? styles.totalRow : {}) }}>
@@ -113,7 +123,7 @@ export const styles = {
   input: { flex: 1, minWidth: 0, width: "100%", padding: 12, fontSize: 18, fontWeight: 700, border: "none", background: "transparent", fontFamily: "'Karla', sans-serif", color: "#1a1a1a" },
   toggleRow: { display: "flex", gap: 8 },
   toggle: { flex: 1, padding: "12px 6px", fontSize: 13, fontWeight: 600, border: "2px solid #e8e4de", borderRadius: 10, background: "#f9f7f4", color: "#5c5c5c", cursor: "pointer", fontFamily: "'Karla', sans-serif" },
-  toggleActive: { background: "#1a1a1a", color: "#fff", borderColor: "#1a1a1a" },
+  toggleActive: { background: "#1a1a1a", color: "#fff", border: "2px solid #1a1a1a" },
   headline: { marginTop: 24, padding: 20, background: "#1a1a1a", borderRadius: 14, color: "#fff", textAlign: "center" },
   headlineLabel: { fontSize: 13, color: "#c4c4c4", fontWeight: 600, marginBottom: 4 },
   headlineValue: { fontFamily: "'Instrument Serif', serif", fontSize: 40, lineHeight: 1.1 },

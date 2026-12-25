@@ -7,7 +7,7 @@ const TOOLS = [
   {
     slug: "/income-tax",
     title: "Income Tax Calculator",
-    desc: "See your take-home pay after income tax, National Insurance, pension and student loan. Includes Scotland.",
+    desc: "See your take-home pay after income tax, National Insurance, pension and student loans. Includes bonuses, master's loans and Scotland.",
     icon: "💷",
     tag: "Employees",
     color: "#0f766e",

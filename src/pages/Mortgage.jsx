@@ -6,6 +6,8 @@ import { calculateMortgage } from "../lib/taxCalculations";
 export default function MortgageCalc() {
   const [salary, setSalary] = useState("55000");
   const [salary2, setSalary2] = useState("");
+  const [bonus, setBonus] = useState("");
+  const [bonusShare, setBonusShare] = useState("0.5");
   const [deposit, setDeposit] = useState("40000");
   const [rate, setRate] = useState("4.5");
   const [term, setTerm] = useState("25");
@@ -16,7 +18,8 @@ export default function MortgageCalc() {
   const r = parseFloat(rate) || 0;
   const t = parseInt(term) || 25;
 
-  const totalIncome = s1 + s2;
+  const yearlyBonus = parseFloat(bonus) || 0;
+  const totalIncome = s1 + s2 + yearlyBonus * Number(bonusShare);
   const maxBorrow = totalIncome * 4.5;
   const maxProperty = maxBorrow + dep;
   const ltv = maxProperty > 0 ? ((maxBorrow / maxProperty) * 100).toFixed(0) : 0;
@@ -70,7 +73,28 @@ export default function MortgageCalc() {
             </div>
           </div>
 
-          <div style={S.row}>
+          <label style={{ ...S.label, marginTop: 16 }}>Yearly Bonuses (optional)</label>
+          <div style={S.inputWrap}>
+            <span style={S.prefix}>£</span>
+            <input
+              type="text" inputMode="numeric"
+              value={bonus}
+              onChange={(e) => setBonus(e.target.value.replace(/[^0-9]/g, ""))}
+              style={S.input} placeholder="0"
+            />
+          </div>
+          {yearlyBonus > 0 && (
+            <>
+              <label style={{ ...S.label, marginTop: 16 }}>How Much of It the Lender Counts</label>
+              <div style={S.toggleRow}>
+                {[["0", "None"], ["0.5", "Half"], ["1", "All"]].map(([id, lbl]) => (
+                  <button key={id} type="button" aria-pressed={bonusShare === id} onClick={() => setBonusShare(id)} style={{ ...S.toggle, ...(bonusShare === id ? S.toggleActive : {}) }}>{lbl}</button>
+                ))}
+              </div>
+            </>
+          )}
+
+          <div style={{ ...S.row, marginTop: 16 }}>
             <div style={S.field}>
               <label style={S.label}>Deposit</label>
               <div style={S.inputWrap}>
@@ -161,6 +185,9 @@ export default function MortgageCalc() {
           <p style={S.infoText}>
             Beyond the multiplier, lenders also assess your monthly outgoings, credit score, deposit size, and the property value. They'll also check whether you could still pay if interest rates went up.
           </p>
+          <p style={S.infoText}>
+            Lenders treat bonuses differently. Some count all of a regular bonus, some count part of it, and some ignore it. Try each option, then check with your lender.
+          </p>
           <h3 style={S.infoSub}>Tips to Increase Your Borrowing Power</h3>
           <p style={S.infoText}>
             Reduce existing debts and credit card balances before applying. A larger deposit improves your LTV ratio and unlocks better rates. Joint applications combine both salaries. Some professions (doctors, solicitors, accountants) qualify for enhanced multipliers with certain lenders.
@@ -211,6 +238,9 @@ const S = {
   metricLabel: { fontSize: 10, fontWeight: 700, color: "#999", textTransform: "uppercase", letterSpacing: "0.06em" },
   metricVal: { fontSize: 20, fontWeight: 700, color: "#1a1a1a", marginTop: 2 },
   warning: { marginTop: 14, padding: "10px 14px", background: "#fef2f2", borderRadius: 8, fontSize: 13, color: "#dc2626", lineHeight: 1.5 },
+  toggleRow: { display: "flex", gap: 8 },
+  toggle: { flex: 1, padding: "10px 6px", fontSize: 12, fontWeight: 600, border: "2px solid #e8e4de", borderRadius: 10, background: "#f9f7f4", color: "#6b6b6b", cursor: "pointer", fontFamily: "'Karla', sans-serif" },
+  toggleActive: { background: "#1a1a1a", color: "#fff", border: "2px solid #1a1a1a" },
   info: { marginTop: 28, padding: "20px 0" },
   infoTitle: { fontFamily: "'Instrument Serif', serif", fontSize: 22, marginBottom: 12 },
   infoSub: { fontSize: 15, fontWeight: 700, marginTop: 14, marginBottom: 6 },

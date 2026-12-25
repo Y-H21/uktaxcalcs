@@ -86,6 +86,14 @@ export const STUDENT_LOANS = {
   },
 };
 
+// Master's and doctoral loans in England and Wales. Repaid on top of any other student loan.
+// The threshold and rate are the same in 2025/26 and 2026/27.
+// https://www.gov.uk/repaying-your-student-loan/what-you-pay
+export const POSTGRADUATE_LOAN = {
+  repaymentRate: 0.06,
+  threshold: 21000,
+};
+
 // https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income
 export const TRADING_ALLOWANCE = 1000;
 

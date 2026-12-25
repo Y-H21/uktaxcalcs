@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  calculatorCss, formatPounds, MoneyInput, readAmount, ResultRow, styles, ToggleGroup,
+  calculatorCss, formatPounds, MoneyInput, readAmount, ResultRow, styles, ToggleGroup, YES_NO,
 } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
@@ -31,6 +31,7 @@ export default function SelfAssessment() {
   const [rentalProfit, setRentalProfit] = useState("");
   const [dividends, setDividends] = useState("");
   const [loanPlan, setLoanPlan] = useState("none");
+  const [postgraduateLoan, setPostgraduateLoan] = useState("no");
   const [paymentsAlreadyMade, setPaymentsAlreadyMade] = useState("");
 
   const yearDetails = SELF_ASSESSMENT_YEARS[taxYear];
@@ -54,6 +55,7 @@ export default function SelfAssessment() {
     taxPaidThroughPaye: payeTax === "" ? null : readAmount(payeTax),
     dividends: readAmount(dividends),
     loanPlan,
+    hasPostgraduateLoan: postgraduateLoan === "yes",
     paymentsAlreadyMade: readAmount(paymentsAlreadyMade),
   });
 
@@ -63,7 +65,7 @@ export default function SelfAssessment() {
     <div style={styles.page}>
       <PageMeta
         title="Self Assessment Tax Calculator 2025/26: What You Owe | UKTaxCalcs.co.uk"
-        description="Work out your Self Assessment bill for 31 January 2027, including payments on account, Class 4 National Insurance, dividends and student loan."
+        description="Work out your Self Assessment bill for 31 January 2027, including payments on account, Class 4 National Insurance, dividends, student and master's loans."
         path="/self-assessment"
       />
       <style>{calculatorCss}</style>
@@ -81,7 +83,7 @@ export default function SelfAssessment() {
             label="Business expenses" value={tradingExpenses} onChange={setTradingExpenses} accentColor={ACCENT}
             hint={result.usesTradingAllowance ? "We've used the £1,000 trading allowance instead, as it saves you more." : undefined}
           />
-          <MoneyInput label="Salary from a job" hint="Before tax, from your P60." value={employmentSalary} onChange={setEmploymentSalary} accentColor={ACCENT} />
+          <MoneyInput label="Salary from a job" hint="Before tax, from your P60. Include any bonus." value={employmentSalary} onChange={setEmploymentSalary} accentColor={ACCENT} />
           {readAmount(employmentSalary) > 0 && (
             <MoneyInput
               label="Income tax already paid through your job" hint="From your P60. Leave blank and we'll estimate it."
@@ -92,6 +94,7 @@ export default function SelfAssessment() {
           <MoneyInput label="Rental profit" hint="Rent after allowable costs." value={rentalProfit} onChange={setRentalProfit} accentColor={ACCENT} />
           <MoneyInput label="Dividends" hint="Not including any from an ISA." value={dividends} onChange={setDividends} accentColor={ACCENT} />
           <ToggleGroup label="Student loan" options={availableLoanPlans} selected={loanPlan} onSelect={setLoanPlan} />
+          <ToggleGroup label="Master's or doctoral loan" options={YES_NO} selected={postgraduateLoan} onSelect={setPostgraduateLoan} />
           <MoneyInput
             label="Payments on account you've already made" hint="For this tax year. Leave blank if it's your first return."
             value={paymentsAlreadyMade} onChange={setPaymentsAlreadyMade} accentColor={ACCENT}
@@ -123,6 +126,7 @@ export default function SelfAssessment() {
             <ResultRow label="Income tax" amount={result.incomeTax} />
             {result.class4NI > 0 && <ResultRow label="Class 4 National Insurance" amount={result.class4NI} />}
             {result.studentLoan > 0 && <ResultRow label="Student loan" amount={result.studentLoan} />}
+            {result.postgraduateLoan > 0 && <ResultRow label="Master's loan" amount={result.postgraduateLoan} />}
             {result.payeTax > 0 && <ResultRow label="Tax already paid through your job" amount={-result.payeTax} />}
             <ResultRow label={`Bill for ${taxYear}`} amount={result.totalBill} isTotal />
           </div>
@@ -152,7 +156,7 @@ export default function SelfAssessment() {
           </p>
           <h3 style={styles.infoHeading}>What this doesn't cover</h3>
           <p style={styles.infoText}>
-            Scottish income tax, savings interest, capital gains, pension or Gift Aid relief, the High Income Child Benefit Charge, and tax relief on mortgage interest for landlords. If any of these apply, your bill will be different. We assume your employer has already taken any student loan due on your salary.
+            Scottish income tax, savings interest, capital gains, pension or Gift Aid relief, the High Income Child Benefit Charge, and tax relief on mortgage interest for landlords. If any of these apply, your bill will be different. We assume your employer has already taken any student or master's loan due on your salary.
           </p>
         </section>
 

@@ -6,6 +6,7 @@ import {
   EMPLOYER_NI,
   INCOME_TAX,
   PAYMENTS_ON_ACCOUNT,
+  POSTGRADUATE_LOAN,
   SCOTTISH_INCOME_TAX_BANDS,
   SELF_ASSESSMENT_YEARS,
   STAMP_DUTY,
@@ -130,6 +131,11 @@ export function calculateStudentLoan(totalIncome, loanPlan, thresholds = STUDENT
   return Math.max(totalIncome - repaymentThreshold, 0) * STUDENT_LOANS.repaymentRate;
 }
 
+export function calculatePostgraduateLoan(totalIncome, hasPostgraduateLoan) {
+  if (!hasPostgraduateLoan) return 0;
+  return Math.max(totalIncome - POSTGRADUATE_LOAN.threshold, 0) * POSTGRADUATE_LOAN.repaymentRate;
+}
+
 // ---------- Corporation tax ----------
 
 export function calculateCorporationTax(companyProfit) {
@@ -159,6 +165,7 @@ export function calculateContractorPay({
   weeksPerYear,
   ir35Status,
   loanPlan,
+  hasPostgraduateLoan = false,
   monthlyExpenses,
 }) {
   const grossAnnual = dayRate * daysPerWeek * weeksPerYear;
@@ -167,10 +174,11 @@ export function calculateContractorPay({
     const incomeTax = calculateIncomeTax(grossAnnual);
     const employeeNI = calculateEmployeeNI(grossAnnual);
     const studentLoan = calculateStudentLoan(grossAnnual, loanPlan);
-    const totalDeductions = incomeTax + employeeNI + studentLoan;
+    const postgraduateLoan = calculatePostgraduateLoan(grossAnnual, hasPostgraduateLoan);
+    const totalDeductions = incomeTax + employeeNI + studentLoan + postgraduateLoan;
     const netAnnual = grossAnnual - totalDeductions;
     return {
-      grossAnnual, incomeTax, employeeNI, studentLoan, totalDeductions, netAnnual,
+      grossAnnual, incomeTax, employeeNI, studentLoan, postgraduateLoan, totalDeductions, netAnnual,
       salary: 0, expenses: 0, employerNI: 0, corporationTax: 0, dividendTax: 0,
       netMonthly: netAnnual / 12,
     };
@@ -185,12 +193,14 @@ export function calculateContractorPay({
   const dividends = companyProfit - corporationTax;
   const { salaryTax, dividendTax } = calculateSalaryAndDividendTax(salary, dividends);
   const studentLoan = calculateStudentLoan(salary + dividends, loanPlan);
-  const totalDeductions = salaryTax + employerNI + corporationTax + dividendTax + studentLoan;
+  const postgraduateLoan = calculatePostgraduateLoan(salary + dividends, hasPostgraduateLoan);
+  const totalDeductions =
+    salaryTax + employerNI + corporationTax + dividendTax + studentLoan + postgraduateLoan;
   const netAnnual = availableMoney - totalDeductions;
 
   return {
     grossAnnual, salary, expenses, employerNI, corporationTax, dividends, dividendTax,
-    studentLoan, totalDeductions, netAnnual,
+    studentLoan, postgraduateLoan, totalDeductions, netAnnual,
     incomeTax: salaryTax,
     employeeNI: 0,
     netMonthly: netAnnual / 12,
@@ -199,7 +209,9 @@ export function calculateContractorPay({
 
 // ---------- Side hustle ----------
 
-export function calculateSideHustleTax(employmentSalary, sideIncome, expenses) {
+export function calculateSideHustleTax(
+  employmentSalary, sideIncome, expenses, loanPlan = "none", hasPostgraduateLoan = false
+) {
   const usesTradingAllowance = expenses < TRADING_ALLOWANCE;
   const deduction = usesTradingAllowance ? Math.min(TRADING_ALLOWANCE, sideIncome) : expenses;
   const taxableProfit = Math.max(sideIncome - deduction, 0);
@@ -210,6 +222,14 @@ export function calculateSideHustleTax(employmentSalary, sideIncome, expenses) {
   const class4NI = calculateClass4NI(taxableProfit);
   const totalTax = incomeTax + class4NI;
 
+  // Only the extra repayments caused by the side income. Your employer collects the rest.
+  const studentLoan =
+    calculateStudentLoan(totalIncome, loanPlan) - calculateStudentLoan(employmentSalary, loanPlan);
+  const postgraduateLoan =
+    calculatePostgraduateLoan(totalIncome, hasPostgraduateLoan) -
+    calculatePostgraduateLoan(employmentSalary, hasPostgraduateLoan);
+  const totalToPay = totalTax + studentLoan + postgraduateLoan;
+
   let taxBand = "Additional (45%)";
   if (totalIncome <= INCOME_TAX.personalAllowance) taxBand = "Within personal allowance";
   else if (totalIncome <= INCOME_TAX.personalAllowance + INCOME_TAX.basicBandWidth) taxBand = "Basic (20%)";
@@ -217,8 +237,8 @@ export function calculateSideHustleTax(employmentSalary, sideIncome, expenses) {
 
   return {
     sideIncome, expenses, deduction, usesTradingAllowance, taxableProfit, totalIncome,
-    incomeTax, class4NI, totalTax, taxBand,
-    takeHome: sideIncome - expenses - totalTax,
+    incomeTax, class4NI, totalTax, studentLoan, postgraduateLoan, totalToPay, taxBand,
+    takeHome: sideIncome - expenses - totalToPay,
     effectiveRate: sideIncome > 0 ? (totalTax / sideIncome) * 100 : 0,
     needsTaxReturn: sideIncome > TRADING_ALLOWANCE,
   };
@@ -226,21 +246,60 @@ export function calculateSideHustleTax(employmentSalary, sideIncome, expenses) {
 
 // ---------- Employee take-home pay ----------
 
-export function calculateTakeHomePay({ salary, pensionPercent, pensionType, region, loanPlan }) {
-  const pension = salary * (Math.min(pensionPercent, 100) / 100);
-  const taxablePay = salary - pension;
-  // Salary sacrifice also lowers the pay that NI and student loans are worked out on.
-  const payForNI = pensionType === "sacrifice" ? taxablePay : salary;
+// The bonus is treated as one payment in a single month. Income tax is worked out on the whole year,
+// but National Insurance and student loans are worked out on each month's pay, as they are on a payslip.
+export function calculateTakeHomePay({
+  salary,
+  bonus = 0,
+  pensionPercent,
+  pensionType,
+  isBonusPensionable = false,
+  region,
+  loanPlan,
+  hasPostgraduateLoan = false,
+}) {
+  const pensionShare = Math.min(pensionPercent, 100) / 100;
+  const calculateYearlyTax = region === "scotland" ? calculateScottishIncomeTax : calculateIncomeTax;
 
-  const incomeTax = region === "scotland" ? calculateScottishIncomeTax(taxablePay) : calculateIncomeTax(taxablePay);
-  const employeeNI = calculateEmployeeNI(payForNI);
-  const studentLoan = calculateStudentLoan(payForNI, loanPlan);
-  const totalDeductions = incomeTax + employeeNI + studentLoan + pension;
+  const salaryPension = salary * pensionShare;
+  const bonusPension = isBonusPensionable ? bonus * pensionShare : 0;
+  const taxableSalary = salary - salaryPension;
+  const taxablePay = taxableSalary + bonus - bonusPension;
+  const taxOnSalary = calculateYearlyTax(taxableSalary);
+  const taxOnBonus = calculateYearlyTax(taxablePay) - taxOnSalary;
+
+  const calculateMonth = (monthlyPay, monthlyPension, incomeTax) => {
+    // Salary sacrifice also lowers the pay that NI and student loans are worked out on.
+    const payForNI = pensionType === "sacrifice" ? monthlyPay - monthlyPension : monthlyPay;
+    const employeeNI = calculateEmployeeNI(payForNI * 12) / 12;
+    const studentLoan = calculateStudentLoan(payForNI * 12, loanPlan) / 12;
+    const postgraduateLoan = calculatePostgraduateLoan(payForNI * 12, hasPostgraduateLoan) / 12;
+    const deductions = monthlyPension + incomeTax + employeeNI + studentLoan + postgraduateLoan;
+    return {
+      pay: monthlyPay, pension: monthlyPension, incomeTax, employeeNI, studentLoan, postgraduateLoan,
+      net: monthlyPay - deductions,
+    };
+  };
+
+  const normalMonth = calculateMonth(salary / 12, salaryPension / 12, taxOnSalary / 12);
+  const bonusMonth = calculateMonth(
+    salary / 12 + bonus,
+    salaryPension / 12 + bonusPension,
+    taxOnSalary / 12 + taxOnBonus
+  );
+  const addUpYear = (field) => normalMonth[field] * 11 + bonusMonth[field];
 
   return {
-    salary, pension, incomeTax, employeeNI, studentLoan, totalDeductions,
+    salary, bonus, normalMonth, bonusMonth,
+    pension: addUpYear("pension"),
+    incomeTax: addUpYear("incomeTax"),
+    employeeNI: addUpYear("employeeNI"),
+    studentLoan: addUpYear("studentLoan"),
+    postgraduateLoan: addUpYear("postgraduateLoan"),
+    totalDeductions: salary + bonus - addUpYear("net"),
+    netAnnual: addUpYear("net"),
+    bonusKept: bonusMonth.net - normalMonth.net,
     personalAllowance: getPersonalAllowance(taxablePay),
-    netAnnual: salary - totalDeductions,
   };
 }
 
@@ -255,6 +314,7 @@ export function calculateSelfAssessment({
   taxPaidThroughPaye, // null means "work it out from the salary"
   dividends,
   loanPlan,
+  hasPostgraduateLoan = false,
   paymentsAlreadyMade,
 }) {
   const yearRates = SELF_ASSESSMENT_YEARS[taxYear];
@@ -280,6 +340,9 @@ export function calculateSelfAssessment({
   const studentLoan =
     calculateStudentLoan(loanIncome, loanPlan, loanThresholds) -
     calculateStudentLoan(employmentSalary, loanPlan, loanThresholds);
+  const postgraduateLoan =
+    calculatePostgraduateLoan(loanIncome, hasPostgraduateLoan) -
+    calculatePostgraduateLoan(employmentSalary, hasPostgraduateLoan);
 
   // Student loans are left out of payments on account.
   const taxAndNI = incomeTax + class4NI;
@@ -289,14 +352,14 @@ export function calculateSelfAssessment({
     payeTax <= taxAndNI * PAYMENTS_ON_ACCOUNT.maximumShareTaxedAtSource;
   const paymentOnAccount = needsPaymentsOnAccount ? taxStillOwed / 2 : 0;
 
-  const totalBill = taxStillOwed + studentLoan;
+  const totalBill = taxStillOwed + studentLoan + postgraduateLoan;
   const balancingPayment = totalBill - paymentsAlreadyMade;
 
   return {
     tradingDeduction, tradingProfit, usesTradingAllowance,
     totalIncome: nonDividendIncome + dividends,
     personalAllowance: getPersonalAllowance(nonDividendIncome + dividends),
-    incomeTax, class4NI, studentLoan, payeTax, totalBill, balancingPayment,
+    incomeTax, class4NI, studentLoan, postgraduateLoan, payeTax, totalBill, balancingPayment,
     needsPaymentsOnAccount, paymentOnAccount,
     dueInJanuary: balancingPayment + paymentOnAccount,
     dueInJuly: paymentOnAccount,

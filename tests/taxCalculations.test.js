@@ -7,6 +7,7 @@ import {
   calculateEmployeeNI,
   calculateIncomeTax,
   calculateMortgage,
+  calculatePostgraduateLoan,
   calculateSalaryAndDividendTax,
   calculateScottishIncomeTax,
   calculateSelfAssessment,
@@ -177,4 +178,52 @@ test("Self Assessment: student loan only covers income your employer did not", (
 test("Self Assessment: too much PAYE tax gives a refund", () => {
   const result = calculateSelfAssessment({ ...emptyReturn, employmentSalary: 30000, taxPaidThroughPaye: 4000 });
   assertPounds(result.dueInJanuary, -514);
+});
+
+test("master's loan: 6% over £21,000, on top of another plan", () => {
+  // GOV.UK example: £2,500 a month with Plan 2 repays £45 and £4.68 (monthly thresholds are rounded there)
+  assertPounds(calculatePostgraduateLoan(30000, true), 540);
+  assertPounds(calculatePostgraduateLoan(30000, false), 0);
+  assertPounds(calculatePostgraduateLoan(20000, true), 0);
+  const result = calculateTakeHomePay({
+    salary: 30000, pensionPercent: 0, pensionType: "sacrifice", region: "ruk", loanPlan: "plan2", hasPostgraduateLoan: true,
+  });
+  assertPounds(result.normalMonth.postgraduateLoan, 45);
+  assertPounds(result.studentLoan, 55.35);
+});
+
+test("bonus: tax on the year, NI and loans on the month it is paid", () => {
+  const result = calculateTakeHomePay({
+    salary: 48000, bonus: 10000, pensionPercent: 0, pensionType: "sacrifice", region: "ruk",
+    loanPlan: "none", hasPostgraduateLoan: true,
+  });
+  assertPounds(result.incomeTax, 10632); // tax on £58,000
+  assertPounds(result.normalMonth.employeeNI, (48000 - 12570) * 0.08 / 12);
+  // Bonus month pay is £14,000: 8% up to the monthly limit, then 2%
+  assertPounds(result.bonusMonth.employeeNI, 3016 / 12 + (14000 - 50270 / 12) * 0.02);
+  assertPounds(result.bonusMonth.postgraduateLoan, (14000 - 1750) * 0.06);
+  assertPounds(result.netAnnual, result.normalMonth.net * 11 + result.bonusMonth.net);
+  assertPounds(result.netAnnual + result.totalDeductions, 58000);
+});
+
+test("bonus: salary sacrifice on the bonus lowers tax, NI and pay", () => {
+  const details = { salary: 40000, bonus: 5000, pensionPercent: 10, pensionType: "sacrifice", region: "ruk", loanPlan: "none" };
+  const withoutPension = calculateTakeHomePay(details);
+  const withPension = calculateTakeHomePay({ ...details, isBonusPensionable: true });
+  assertPounds(withoutPension.pension, 4000);
+  assertPounds(withPension.pension, 4500);
+  assertPounds(withPension.incomeTax, calculateIncomeTax(40500));
+  assert.ok(withPension.netAnnual < withoutPension.netAnnual);
+});
+
+test("master's loan on contractor, side hustle and Self Assessment", () => {
+  const contractor = { dayRate: 500, daysPerWeek: 5, weeksPerYear: 46, loanPlan: "none", monthlyExpenses: 0 };
+  assertPounds(calculateContractorPay({ ...contractor, ir35Status: "inside", hasPostgraduateLoan: true }).postgraduateLoan, 94000 * 0.06);
+  const side = calculateSideHustleTax(35000, 8000, 1500, "plan2", true);
+  assertPounds(side.studentLoan, 585);
+  assertPounds(side.postgraduateLoan, 390);
+  assertPounds(side.totalToPay, side.totalTax + 975);
+  const taxReturn = calculateSelfAssessment({ ...emptyReturn, employmentSalary: 30000, tradingIncome: 11000, hasPostgraduateLoan: true });
+  assertPounds(taxReturn.postgraduateLoan, 600);
+  assertPounds(taxReturn.paymentOnAccount, 1000);
 });

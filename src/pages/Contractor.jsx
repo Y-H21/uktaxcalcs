@@ -12,6 +12,8 @@ export default function ContractorCalc() {
   const [weeksWorked, setWeeksWorked] = useState("46");
   const [ir35, setIr35] = useState("outside");
   const [studentLoan, setStudentLoan] = useState("none");
+  const [postgraduateLoan, setPostgraduateLoan] = useState("no");
+  const [payView, setPayView] = useState("yearly");
   const [expenses, setExpenses] = useState("200");
 
   const dr = parseFloat(dayRate) || 0;
@@ -25,8 +27,12 @@ export default function ContractorCalc() {
     weeksPerYear: ww,
     ir35Status: ir35,
     loanPlan: studentLoan,
+    hasPostgraduateLoan: postgraduateLoan === "yes",
     monthlyExpenses: exp,
   });
+
+  const isMonthly = payView === "monthly";
+  const show = (yearlyAmount) => fmt(isMonthly ? yearlyAmount / 12 : yearlyAmount);
 
   return (
     <div style={S.page}>
@@ -87,6 +93,13 @@ export default function ContractorCalc() {
             ))}
           </div>
 
+          <label style={S.label}>Master's or Doctoral Loan</label>
+          <div style={S.toggleRow}>
+            {[["no", "No"], ["yes", "Yes"]].map(([id, lbl]) => (
+              <button key={id} type="button" aria-pressed={postgraduateLoan === id} onClick={() => setPostgraduateLoan(id)} style={{ ...S.toggle, ...(postgraduateLoan === id ? S.toggleActive : {}) }}>{lbl}</button>
+            ))}
+          </div>
+
           <div style={S.bigResult}>
             <div style={S.bigLabel}>Your Take-Home Pay</div>
             <div style={S.bigRow}>
@@ -102,23 +115,31 @@ export default function ContractorCalc() {
             </div>
           </div>
 
+          <label style={S.label}>Show Breakdown</label>
+          <div style={S.toggleRow}>
+            {[["monthly", "Monthly"], ["yearly", "Yearly"]].map(([id, lbl]) => (
+              <button key={id} type="button" aria-pressed={payView === id} onClick={() => setPayView(id)} style={{ ...S.toggle, ...(payView === id ? S.toggleActive : {}) }}>{lbl}</button>
+            ))}
+          </div>
+
           <div style={S.breakdown}>
-            <div style={S.bRow}><span>Gross Annual</span><span style={{ fontWeight: 700 }}>{fmt(result.grossAnnual)}</span></div>
-            {ir35 === "outside" && <div style={S.bRow}><span>Director's Salary</span><span>{fmt(result.salary || 0)}</span></div>}
-            {ir35 === "outside" && <div style={S.bRow}><span>Business Expenses</span><span>-{fmt(result.expenses || 0)}</span></div>}
-            <div style={S.bRow}><span>Income Tax</span><span style={{ color: "#dc2626" }}>-{fmt(result.incomeTax)}</span></div>
-            <div style={S.bRow}><span>{ir35 === "outside" ? "Employee NI" : "National Insurance"}</span><span style={{ color: "#dc2626" }}>-{fmt(result.employeeNI)}</span></div>
-            {result.employerNI > 0 && <div style={S.bRow}><span>Employer NI (paid by your company)</span><span style={{ color: "#dc2626" }}>-{fmt(result.employerNI)}</span></div>}
-            {result.corporationTax > 0 && <div style={S.bRow}><span>Corporation Tax</span><span style={{ color: "#dc2626" }}>-{fmt(result.corporationTax)}</span></div>}
-            {result.dividendTax > 0 && <div style={S.bRow}><span>Dividend Tax</span><span style={{ color: "#dc2626" }}>-{fmt(result.dividendTax)}</span></div>}
-            {result.studentLoan > 0 && <div style={S.bRow}><span>Student Loan</span><span style={{ color: "#dc2626" }}>-{fmt(result.studentLoan)}</span></div>}
+            <div style={S.bRow}><span>{isMonthly ? "Gross Monthly (average)" : "Gross Annual"}</span><span style={{ fontWeight: 700 }}>{show(result.grossAnnual)}</span></div>
+            {ir35 === "outside" && <div style={S.bRow}><span>Director's Salary</span><span>{show(result.salary || 0)}</span></div>}
+            {ir35 === "outside" && <div style={S.bRow}><span>Business Expenses</span><span>-{show(result.expenses || 0)}</span></div>}
+            <div style={S.bRow}><span>Income Tax</span><span style={{ color: "#dc2626" }}>-{show(result.incomeTax)}</span></div>
+            <div style={S.bRow}><span>{ir35 === "outside" ? "Employee NI" : "National Insurance"}</span><span style={{ color: "#dc2626" }}>-{show(result.employeeNI)}</span></div>
+            {result.employerNI > 0 && <div style={S.bRow}><span>Employer NI (paid by your company)</span><span style={{ color: "#dc2626" }}>-{show(result.employerNI)}</span></div>}
+            {result.corporationTax > 0 && <div style={S.bRow}><span>Corporation Tax</span><span style={{ color: "#dc2626" }}>-{show(result.corporationTax)}</span></div>}
+            {result.dividendTax > 0 && <div style={S.bRow}><span>Dividend Tax</span><span style={{ color: "#dc2626" }}>-{show(result.dividendTax)}</span></div>}
+            {result.studentLoan > 0 && <div style={S.bRow}><span>Student Loan</span><span style={{ color: "#dc2626" }}>-{show(result.studentLoan)}</span></div>}
+            {result.postgraduateLoan > 0 && <div style={S.bRow}><span>Master's Loan</span><span style={{ color: "#dc2626" }}>-{show(result.postgraduateLoan)}</span></div>}
             <div style={{ ...S.bRow, borderTop: "2px solid #1a1a1a", fontWeight: 700, paddingTop: 10 }}>
-              <span>Net Take-Home</span><span style={{ color: "#16a34a" }}>{fmt(result.netAnnual)}</span>
+              <span>Net Take-Home</span><span style={{ color: "#16a34a" }}>{show(result.netAnnual)}</span>
             </div>
           </div>
 
           <div style={S.effRate}>
-            Effective tax rate: {result.grossAnnual > 0 ? ((result.totalDeductions / result.grossAnnual) * 100).toFixed(1) : "0"}%
+            Effective tax rate: {result.grossAnnual > 0 ? (((result.totalDeductions - result.studentLoan - result.postgraduateLoan) / result.grossAnnual) * 100).toFixed(1) : "0"}%
           </div>
         </div>
 
@@ -158,7 +179,7 @@ const S = {
   field: { flex: 1, minWidth: 0 },
   toggleRow: { display: "flex", gap: 8 },
   toggle: { flex: 1, padding: "10px 6px", fontSize: 12, fontWeight: 600, border: "2px solid #e8e4de", borderRadius: 10, background: "#f9f7f4", color: "#6b6b6b", cursor: "pointer", fontFamily: "'Karla', sans-serif" },
-  toggleActive: { background: "#1a1a1a", color: "#fff", borderColor: "#1a1a1a" },
+  toggleActive: { background: "#1a1a1a", color: "#fff", border: "2px solid #1a1a1a" },
   bigResult: { marginTop: 24, padding: 20, background: "#1a1a1a", borderRadius: 14, textAlign: "center" },
   bigLabel: { fontSize: 12, color: "#999", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 },
   bigRow: { display: "flex", justifyContent: "center", alignItems: "center", gap: 24 },

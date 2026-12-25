@@ -193,7 +193,7 @@ const S = {
     fontFamily: "'Karla', sans-serif",
   },
   toggleActive: {
-    background: "#1a1a1a", color: "#fff", borderColor: "#1a1a1a",
+    background: "#1a1a1a", color: "#fff", border: "2px solid #1a1a1a",
   },
   warning: {
     marginTop: 12, padding: "10px 14px", background: "#fef3c7",

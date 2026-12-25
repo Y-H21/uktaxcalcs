@@ -10,12 +10,18 @@ export default function SideHustleTaxCalc() {
   const [employment, setEmployment] = useState("35000");
   const [sideIncome, setSideIncome] = useState("8000");
   const [expenses, setExpenses] = useState("1500");
+  const [loanPlan, setLoanPlan] = useState("none");
+  const [postgraduateLoan, setPostgraduateLoan] = useState("no");
+  const [payView, setPayView] = useState("yearly");
 
   const emp = parseFloat(employment.replace(/,/g, "")) || 0;
   const side = parseFloat(sideIncome.replace(/,/g, "")) || 0;
   const exp = parseFloat(expenses.replace(/,/g, "")) || 0;
 
-  const r = calculateSideHustleTax(emp, side, exp);
+  const r = calculateSideHustleTax(emp, side, exp, loanPlan, postgraduateLoan === "yes");
+  const repaysLoan = r.studentLoan > 0 || r.postgraduateLoan > 0;
+  const isMonthly = payView === "monthly";
+  const show = (yearlyAmount) => fmt(isMonthly ? yearlyAmount / 12 : yearlyAmount);
 
   return (
     <div style={S.page}>
@@ -33,7 +39,7 @@ export default function SideHustleTaxCalc() {
         </div>
 
         <div style={S.card}>
-          <label style={S.label}>Employment Salary (Annual)</label>
+          <label style={S.label}>Employment Salary (Annual, With Any Bonus)</label>
           <div style={S.inputWrap}>
             <span style={S.pfx}>£</span>
             <input type="text" inputMode="numeric" value={employment} onChange={(e) => setEmployment(e.target.value.replace(/[^0-9]/g, ""))} style={S.input} placeholder="35,000" />
@@ -51,16 +57,37 @@ export default function SideHustleTaxCalc() {
             <input type="text" inputMode="numeric" value={expenses} onChange={(e) => setExpenses(e.target.value.replace(/[^0-9]/g, ""))} style={S.input} placeholder="1,500" />
           </div>
 
+          <label style={S.label}>Student Loan</label>
+          <div style={S.toggleRow}>
+            {[["none", "None"], ["plan1", "Plan 1"], ["plan2", "Plan 2"], ["plan4", "Plan 4"], ["plan5", "Plan 5"]].map(([id, lbl]) => (
+              <button key={id} type="button" aria-pressed={loanPlan === id} onClick={() => setLoanPlan(id)} style={{ ...S.toggle, ...(loanPlan === id ? S.toggleActive : {}) }}>{lbl}</button>
+            ))}
+          </div>
+
+          <label style={S.label}>Master's or Doctoral Loan</label>
+          <div style={S.toggleRow}>
+            {[["no", "No"], ["yes", "Yes"]].map(([id, lbl]) => (
+              <button key={id} type="button" aria-pressed={postgraduateLoan === id} onClick={() => setPostgraduateLoan(id)} style={{ ...S.toggle, ...(postgraduateLoan === id ? S.toggleActive : {}) }}>{lbl}</button>
+            ))}
+          </div>
+
+          <label style={S.label}>Show Results</label>
+          <div style={S.toggleRow}>
+            {[["monthly", "Monthly"], ["yearly", "Yearly"]].map(([id, lbl]) => (
+              <button key={id} type="button" aria-pressed={payView === id} onClick={() => setPayView(id)} style={{ ...S.toggle, ...(payView === id ? S.toggleActive : {}) }}>{lbl}</button>
+            ))}
+          </div>
+
           <div style={S.bigResult}>
             <div style={S.bigRow}>
               <div>
-                <div style={S.bigLabel}>Tax Owed on Side Income</div>
-                <div style={S.bigVal}>{fmt(r.totalTax)}</div>
+                <div style={S.bigLabel}>{repaysLoan ? "Tax and Loan to Pay" : "Tax Owed on Side Income"}{isMonthly ? " a Month" : ""}</div>
+                <div style={S.bigVal}>{show(r.totalToPay)}</div>
               </div>
               <div style={S.bigDivider} />
               <div>
-                <div style={S.bigLabel}>You Keep</div>
-                <div style={{ ...S.bigVal, color: "#4ade80" }}>{fmt(r.takeHome)}</div>
+                <div style={S.bigLabel}>You Keep{isMonthly ? " a Month" : ""}</div>
+                <div style={{ ...S.bigVal, color: "#4ade80" }}>{show(r.takeHome)}</div>
               </div>
             </div>
           </div>
@@ -85,15 +112,17 @@ export default function SideHustleTaxCalc() {
 
           <div style={S.breakdown}>
             <div style={S.bTitle}>How It Breaks Down</div>
-            <div style={S.bRow}><span>Side Hustle Gross Income</span><span style={{ fontWeight: 700 }}>{fmt(r.sideIncome)}</span></div>
-            <div style={S.bRow}><span>{r.usesTradingAllowance ? "Trading Allowance" : "Expenses"}</span><span>-{fmt(r.deduction)}</span></div>
-            <div style={S.bRow}><span>Taxable Profit</span><span style={{ fontWeight: 700 }}>{fmt(r.taxableProfit)}</span></div>
+            <div style={S.bRow}><span>Side Hustle Gross Income</span><span style={{ fontWeight: 700 }}>{show(r.sideIncome)}</span></div>
+            <div style={S.bRow}><span>{r.usesTradingAllowance ? "Trading Allowance" : "Expenses"}</span><span>-{show(r.deduction)}</span></div>
+            <div style={S.bRow}><span>Taxable Profit</span><span style={{ fontWeight: 700 }}>{show(r.taxableProfit)}</span></div>
             <div style={S.bRow}><span>Your Tax Band (with employment)</span><span>{r.taxBand}</span></div>
             <div style={{ ...S.bRow, borderTop: "1px solid #ddd", paddingTop: 10, marginTop: 4 }} />
-            <div style={S.bRow}><span>Income Tax</span><span style={{ color: "#dc2626" }}>-{fmt(r.incomeTax)}</span></div>
-            <div style={S.bRow}><span>Class 4 NI</span><span style={{ color: "#dc2626" }}>-{fmt(r.class4NI)}</span></div>
+            <div style={S.bRow}><span>Income Tax</span><span style={{ color: "#dc2626" }}>-{show(r.incomeTax)}</span></div>
+            <div style={S.bRow}><span>Class 4 NI</span><span style={{ color: "#dc2626" }}>-{show(r.class4NI)}</span></div>
+            {r.studentLoan > 0 && <div style={S.bRow}><span>Extra Student Loan</span><span style={{ color: "#dc2626" }}>-{show(r.studentLoan)}</span></div>}
+            {r.postgraduateLoan > 0 && <div style={S.bRow}><span>Extra Master's Loan</span><span style={{ color: "#dc2626" }}>-{show(r.postgraduateLoan)}</span></div>}
             <div style={{ ...S.bRow, borderTop: "2px solid #1a1a1a", fontWeight: 700, paddingTop: 10 }}>
-              <span>Total Tax</span><span style={{ color: "#dc2626" }}>{fmt(r.totalTax)}</span>
+              <span>{repaysLoan ? "Total to Pay" : "Total Tax"}</span><span style={{ color: "#dc2626" }}>{show(r.totalToPay)}</span>
             </div>
           </div>
 
@@ -106,6 +135,7 @@ export default function SideHustleTaxCalc() {
           <h2 style={S.infoTitle}>Side Hustle Tax Explained</h2>
           <p style={S.infoText}>If you earn over £1,000 from self-employment alongside a PAYE job, you need to register for Self Assessment and file a tax return. Your side income is taxed on top of your employment income, so it falls into whatever band your salary puts you in.</p>
           <p style={S.infoText}>You can either use the £1,000 trading allowance (no receipts needed) or deduct actual business expenses — whichever gives you a lower tax bill. You'll also pay Class 4 National Insurance on profits above £12,570. You no longer have to pay Class 2.</p>
+          <p style={S.infoText}>If you have a student or master's loan, your side profit counts towards your repayments too. HMRC collects the extra through your tax return. There's no monthly bill for side income: the monthly view shows how much to put aside.</p>
           <h3 style={S.infoSub}>Common Allowable Expenses</h3>
           <p style={S.infoText}>Equipment and tools, software subscriptions, web hosting, marketing costs, phone and internet (business proportion), home office costs (a flat £10 to £26 a month if you work from home 25 hours or more a month), travel, professional development, and accountancy fees.</p>
         </div>
@@ -135,6 +165,9 @@ const S = {
   inputWrap: { display: "flex", alignItems: "center", background: "#f9f7f4", borderRadius: 10, border: "2px solid #e8e4de" },
   pfx: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700, color: "#9333ea" },
   input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", outline: "none", fontFamily: "'Karla', sans-serif" },
+  toggleRow: { display: "flex", gap: 8 },
+  toggle: { flex: 1, padding: "10px 6px", fontSize: 12, fontWeight: 600, border: "2px solid #e8e4de", borderRadius: 10, background: "#f9f7f4", color: "#6b6b6b", cursor: "pointer", fontFamily: "'Karla', sans-serif" },
+  toggleActive: { background: "#1a1a1a", color: "#fff", border: "2px solid #1a1a1a" },
   bigResult: { marginTop: 24, padding: 20, background: "#1a1a1a", borderRadius: 14 },
   bigRow: { display: "flex", justifyContent: "center", alignItems: "center", gap: 24 },
   bigLabel: { fontSize: 11, color: "#999", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4, textAlign: "center" },

@@ -1,16 +1,11 @@
 import { useId } from "react";
+import { handleAmountChange, keepNumber, readAmount } from "../lib/amounts";
+
+export { readAmount };
 
 export const formatPounds = (amount) => {
   const rounded = Math.round(amount);
   return (rounded < 0 ? "-£" : "£") + Math.abs(rounded).toLocaleString("en-GB");
-};
-
-// Turns "35,000" into 35000 and an empty box into 0.
-export const readAmount = (typedText) => parseFloat(typedText.replace(/,/g, "")) || 0;
-
-const addCommas = (typedText) => {
-  const digits = typedText.replace(/[^0-9]/g, "");
-  return digits ? Number(digits).toLocaleString("en-GB") : "";
 };
 
 export function MoneyInput({ label, hint, value, onChange, placeholder = "0", accentColor }) {
@@ -23,9 +18,9 @@ export function MoneyInput({ label, hint, value, onChange, placeholder = "0", ac
         <input
           id={inputId}
           type="text"
-          inputMode="numeric"
+          inputMode="decimal"
           value={value}
-          onChange={(event) => onChange(addCommas(event.target.value))}
+          onChange={(event) => handleAmountChange(event, onChange)}
           placeholder={placeholder}
           style={styles.input}
         />
@@ -46,7 +41,7 @@ export function PercentInput({ label, value, onChange, accentColor }) {
           type="text"
           inputMode="decimal"
           value={value}
-          onChange={(event) => onChange(event.target.value.replace(/[^0-9.]/g, ""))}
+          onChange={(event) => onChange(keepNumber(event.target.value))}
           placeholder="0"
           style={styles.input}
         />
@@ -126,11 +121,7 @@ export function ResultRow({ label, amount, isDeduction = false, isTotal = false 
 }
 
 export const calculatorCss = `
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Karla:wght@400;500;600;700&display=swap');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #f5f0eb; }
-  input { outline: none; }
-  .money-box:focus-within, button:focus-visible, select:focus-visible, input[type="date"]:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
 `;
 
 export const styles = {

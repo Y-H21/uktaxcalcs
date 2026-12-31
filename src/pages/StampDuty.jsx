@@ -1,13 +1,14 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import { handleAmountChange, readAmount } from "../lib/amounts";
 import { calculateStampDuty, getStampDutyBands } from "../lib/taxCalculations";
 import { RATES_CHECKED_ON, STAMP_DUTY, TAX_YEAR } from "../lib/taxRates";
 
 export default function StampDutyCalc() {
   const [price, setPrice] = useState("");
   const [type, setType] = useState("residential");
-  const parsed = parseFloat(price.replace(/,/g, "")) || 0;
+  const parsed = readAmount(price);
 
   const rates = getStampDutyBands(parsed, type);
   const tax = calculateStampDuty(parsed, type);
@@ -19,9 +20,9 @@ export default function StampDutyCalc() {
     const bandTax = taxable * band.rate;
     if (taxable <= 0) return null;
     return {
-      range: `£${band.min.toLocaleString()} – £${band.max === Infinity ? parsed.toLocaleString() : band.max.toLocaleString()}`,
+      range: `£${band.min.toLocaleString("en-GB")} – £${band.max === Infinity ? parsed.toLocaleString("en-GB") : band.max.toLocaleString("en-GB")}`,
       rate: `${(band.rate * 100).toFixed(0)}%`,
-      taxable: `£${taxable.toLocaleString()}`,
+      taxable: `£${taxable.toLocaleString("en-GB")}`,
       tax: `£${bandTax.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
     };
   }).filter(Boolean);
@@ -34,7 +35,7 @@ export default function StampDutyCalc() {
         path="/stamp-duty"
       />
       <style>{css}</style>
-      <div style={S.container}>
+      <main id="main" style={S.container}>
         <div style={S.header}>
           <div style={S.badge}>RATES CHECKED {RATES_CHECKED_ON.toUpperCase()}</div>
           <h1 style={S.title}>UK Stamp Duty Calculator</h1>
@@ -42,24 +43,21 @@ export default function StampDutyCalc() {
         </div>
 
         <div style={S.card}>
-          <label style={S.label}>Property Price</label>
+          <label htmlFor="stamp-duty-1" style={S.label}>Property Price</label>
           <div style={S.inputWrap}>
             <span style={S.pound}>£</span>
-            <input
+            <input id="stamp-duty-1"
               type="text"
-              inputMode="numeric"
+              inputMode="decimal"
               value={price}
-              onChange={(e) => {
-                const v = e.target.value.replace(/[^0-9]/g, "");
-                setPrice(v ? parseInt(v).toLocaleString() : "");
-              }}
+              onChange={(e) => handleAmountChange(e, setPrice)}
               placeholder="e.g. 350,000"
               style={S.input}
             />
           </div>
 
-          <label style={S.label}>Buyer Type</label>
-          <div style={S.toggleRow}>
+          <span style={S.label}>Buyer Type</span>
+          <div role="group" aria-label="Buyer Type" style={S.toggleRow}>
             {[
               { id: "residential", label: "Standard" },
               { id: "ftb", label: "First-Time Buyer" },
@@ -67,6 +65,8 @@ export default function StampDutyCalc() {
             ].map((t) => (
               <button
                 key={t.id}
+                type="button"
+                aria-pressed={type === t.id}
                 onClick={() => setType(t.id)}
                 style={{
                   ...S.toggle,
@@ -84,7 +84,7 @@ export default function StampDutyCalc() {
             </div>
           )}
 
-          <div style={S.resultBox}>
+          <div style={S.resultBox} aria-live="polite">
             <div style={S.resultMain}>
               <div style={S.resultLabel}>Stamp Duty to Pay</div>
               <div style={S.resultValue}>
@@ -130,14 +130,12 @@ export default function StampDutyCalc() {
           <p>This calculator provides estimates only and should not be treated as financial advice. It does not include the 2% surcharge for buyers who live outside the UK. Scotland (LBTT) and Wales (LTT) have different rates.</p>
         </div>
         <PageLinks />
-      </div>
+      </main>
     </div>
   );
 }
 
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Karla:wght@400;500;600;700&display=swap');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #f5f0eb; }
 `;
 
@@ -154,7 +152,7 @@ const S = {
   badge: {
     display: "inline-block",
     fontSize: 11, fontWeight: 700, letterSpacing: "0.1em",
-    color: "#0b7a4b", background: "rgba(11,122,75,0.1)",
+    color: "#065f46", background: "rgba(11,122,75,0.1)",
     padding: "4px 12px", borderRadius: 100, marginBottom: 16,
   },
   title: {
@@ -181,13 +179,13 @@ const S = {
     padding: "0 0 0 16px", fontSize: 22, fontWeight: 700, color: "#0b7a4b",
   },
   input: {
-    flex: 1, padding: "14px 16px", fontSize: 22, fontWeight: 700,
-    border: "none", background: "transparent", outline: "none",
+    flex: 1, minWidth: 0, padding: "14px 16px", fontSize: 22, fontWeight: 700,
+    border: "none", background: "transparent",
     fontFamily: "'Karla', sans-serif", color: "#1a1a1a",
   },
   toggleRow: { display: "flex", gap: 8 },
   toggle: {
-    flex: 1, padding: "10px 8px", fontSize: 13, fontWeight: 600,
+    flex: 1, minWidth: 0, padding: "10px 4px", fontSize: 13, fontWeight: 600,
     border: "2px solid #e8e4de", borderRadius: 10, background: "#f9f7f4",
     color: "#6b6b6b", cursor: "pointer", transition: "all 0.2s",
     fontFamily: "'Karla', sans-serif",

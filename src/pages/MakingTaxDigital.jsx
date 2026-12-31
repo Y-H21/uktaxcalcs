@@ -25,7 +25,7 @@ export default function MakingTaxDigital() {
         path="/making-tax-digital"
       />
       <style>{calculatorCss}</style>
-      <main style={styles.container}>
+      <main id="main" style={styles.container}>
         <header style={styles.header}>
           <div style={{ ...styles.badge, color: ACCENT, background: `${ACCENT}14` }}>APRIL 2027 RULES</div>
           <h1 style={styles.title}>Do I need Making Tax Digital?</h1>

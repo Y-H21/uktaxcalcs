@@ -7,7 +7,7 @@ import PageMeta from "../components/PageMeta";
 import { calculateTakeHomePay } from "../lib/taxCalculations";
 import { TAX_YEAR } from "../lib/taxRates";
 
-const ACCENT = "#0f766e";
+const ACCENT = "#115e59";
 
 const REGIONS = [
   { id: "ruk", label: "England, Wales or NI" },
@@ -87,7 +87,7 @@ export default function IncomeTax() {
         path="/income-tax"
       />
       <style>{calculatorCss}</style>
-      <main style={styles.container}>
+      <main id="main" style={styles.container}>
         <header style={styles.header}>
           <div style={{ ...styles.badge, color: ACCENT, background: `${ACCENT}14` }}>{TAX_YEAR} TAX YEAR</div>
           <h1 style={styles.title}>Income Tax Calculator</h1>

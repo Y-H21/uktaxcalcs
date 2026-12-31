@@ -2,6 +2,7 @@
 // so search engines and link previews see the right details before any JavaScript runs.
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { renderPage } from "../dist-server/renderPage.js";
+import { findCalculator } from "../src/lib/sitePages.js";
 
 const template = readFileSync("dist/index.html", "utf8");
 const sitemap = readFileSync("public/sitemap.xml", "utf8");
@@ -13,6 +14,34 @@ const escapeHtml = (text) =>
 function replaceOnce(html, pattern, replacement) {
   if (!pattern.test(html)) throw new Error(`index.html is missing ${pattern}`);
   return html.replace(pattern, () => replacement);
+}
+
+const SITE_URL = "https://uktaxcalcs.co.uk";
+
+// Structured data tells search engines what each page is. It only states what's on the page.
+function createStructuredData(details) {
+  if (details.path === "/") {
+    return {
+      "@context": "https://schema.org", "@type": "WebSite",
+      name: "UKTaxCalcs", url: `${SITE_URL}/`, inLanguage: "en-GB", description: details.description,
+    };
+  }
+  const calculator = findCalculator(details.path);
+  const pageName = calculator?.title ?? details.title.split(" | ")[0];
+  const breadcrumbs = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "All calculators", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: pageName, item: details.url },
+    ],
+  };
+  if (!calculator) return { "@context": "https://schema.org", ...breadcrumbs };
+  const application = {
+    "@type": "WebApplication", name: pageName, url: details.url, description: details.description,
+    applicationCategory: "FinanceApplication", operatingSystem: "Any", inLanguage: "en-GB",
+    isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+  };
+  return { "@context": "https://schema.org", "@graph": [application, breadcrumbs] };
 }
 
 function createPage(path, fileName) {
@@ -29,6 +58,9 @@ function createPage(path, fileName) {
   page = replaceOnce(page, /<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${details.url}" />`);
   if (fileName === "404.html") {
     page = replaceOnce(page, /<link rel="canonical"[^>]*>/, `<meta name="robots" content="noindex" />`);
+  } else {
+    const structuredData = JSON.stringify(createStructuredData(details)).replace(/</g, "\\u003c");
+    page = replaceOnce(page, /<\/head>/, `<script type="application/ld+json">${structuredData}</script>\n  </head>`);
   }
   page = replaceOnce(page, /<div id="root"><\/div>/, `<div id="root">${html}</div>`);
   writeFileSync(`dist/${fileName}`, page);

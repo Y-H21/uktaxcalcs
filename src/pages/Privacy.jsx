@@ -32,7 +32,7 @@ export default function Privacy() {
           {GA_MEASUREMENT_ID ? (
             <>
               <p style={styles.infoText}>
-                If you agree, we use Google Analytics to count visits and see which calculators people use. It sets cookies whose names start with _ga, which can last up to two years. It doesn't receive the numbers you enter. If you say no, it doesn't load.
+                If you agree, we use Google Analytics to count visits and see which calculators and links people use. It sets cookies whose names start with _ga, which can last up to two years. It doesn't receive the numbers you enter. If you say no, it doesn't load. Our legal reason for using it is your consent. Google may handle this data outside the UK. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>.
               </p>
               <p style={styles.infoText}>
                 We remember your choice in your browser. <button type="button" onClick={openCookieChoices} style={buttonStyle}>Change my choice</button>

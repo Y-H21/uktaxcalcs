@@ -1,4 +1,5 @@
 import {
+  ANNOUNCED_LOAN_THRESHOLDS,
   APPRENTICESHIP_LEVY_RATE,
   CAPITAL_GAINS_TAX,
   CLASS_4_NI,
@@ -622,6 +623,7 @@ export function calculateLoanPayoff({
   let income = salary;
   let thresholdGrowth = 1;
   let totalRepaid = 0;
+  let lastPaymentYear = currentYear;
 
   while (amountOwed > 0.005 && (year < writeOffYear || (year === writeOffYear && month < april))) {
     const hasStartedRepaying = year > firstRepaymentYear || (year === firstRepaymentYear && month >= april);
@@ -631,6 +633,7 @@ export function calculateLoanPayoff({
       const repaid = Math.min(monthlyRepayment, amountOwed);
       amountOwed -= repaid;
       totalRepaid += repaid;
+      lastPaymentYear = year;
     }
     month += 1;
     if (month === 12) {
@@ -639,7 +642,9 @@ export function calculateLoanPayoff({
     }
     if (month === april) {
       income *= 1 + payRisePercent / 100;
-      thresholdGrowth *= 1 + thresholdRisePercent / 100;
+      const announcedThreshold = ANNOUNCED_LOAN_THRESHOLDS[loanPlan]?.[year];
+      if (announcedThreshold) thresholdGrowth = announcedThreshold / startThreshold;
+      else thresholdGrowth *= 1 + thresholdRisePercent / 100;
     }
   }
 
@@ -648,6 +653,7 @@ export function calculateLoanPayoff({
     monthlyRepayment: (Math.max(salary - startThreshold, 0) * repaymentRate) / 12,
     isPaidOff, totalRepaid, writeOffYear,
     amountWrittenOff: isPaidOff ? 0 : amountOwed,
-    endYear: year,
+    endYear: isPaidOff ? lastPaymentYear : writeOffYear,
+    hasStartedRepaying: currentYear > firstRepaymentYear || (currentYear === firstRepaymentYear && currentMonth >= april),
   };
 }

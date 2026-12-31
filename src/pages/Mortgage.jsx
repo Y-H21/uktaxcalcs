@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
-import { formatTypedAmount, readAmount } from "../lib/amounts";
+import { handleAmountChange, readAmount } from "../lib/amounts";
 import { calculateMortgage } from "../lib/taxCalculations";
 
 export default function MortgageCalc() {
@@ -55,7 +55,7 @@ export default function MortgageCalc() {
                 <input id="mortgage-1"
                   type="text" inputMode="decimal"
                   value={salary}
-                  onChange={(e) => setSalary(formatTypedAmount(e.target.value))}
+                  onChange={(e) => handleAmountChange(e, setSalary)}
                   style={S.input} placeholder="55,000"
                 />
               </div>
@@ -67,7 +67,7 @@ export default function MortgageCalc() {
                 <input id="mortgage-2"
                   type="text" inputMode="decimal"
                   value={salary2}
-                  onChange={(e) => setSalary2(formatTypedAmount(e.target.value))}
+                  onChange={(e) => handleAmountChange(e, setSalary2)}
                   style={S.input} placeholder="0"
                 />
               </div>
@@ -80,7 +80,7 @@ export default function MortgageCalc() {
             <input id="mortgage-3"
               type="text" inputMode="decimal"
               value={bonus}
-              onChange={(e) => setBonus(formatTypedAmount(e.target.value))}
+              onChange={(e) => handleAmountChange(e, setBonus)}
               style={S.input} placeholder="0"
             />
           </div>
@@ -103,7 +103,7 @@ export default function MortgageCalc() {
                 <input id="mortgage-4"
                   type="text" inputMode="decimal"
                   value={deposit}
-                  onChange={(e) => setDeposit(formatTypedAmount(e.target.value))}
+                  onChange={(e) => handleAmountChange(e, setDeposit)}
                   style={S.input} placeholder="40,000"
                 />
               </div>
@@ -162,7 +162,7 @@ export default function MortgageCalc() {
               <span style={S.metricLabel}>Income to Payment</span>
               <span style={{
                 ...S.metricVal,
-                color: affordCheck > 35 ? "#dc2626" : affordCheck > 28 ? "#d97706" : "#16a34a"
+                color: affordCheck > 35 ? "#dc2626" : affordCheck > 28 ? "#b45309" : "#15803d"
               }}>{affordCheck}%</span>
             </div>
             <div style={S.metric}>

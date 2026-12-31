@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
-import { formatTypedAmount, readAmount } from "../lib/amounts";
+import { handleAmountChange, readAmount } from "../lib/amounts";
 import { calculateSideHustleTax } from "../lib/taxCalculations";
 import { TAX_YEAR } from "../lib/taxRates";
 
@@ -43,19 +43,19 @@ export default function SideHustleTaxCalc() {
           <label htmlFor="side-hustle-tax-1" style={S.label}>Employment Salary (Annual, With Any Bonus)</label>
           <div style={S.inputWrap}>
             <span style={S.pfx}>£</span>
-            <input id="side-hustle-tax-1" type="text" inputMode="decimal" value={employment} onChange={(e) => setEmployment(formatTypedAmount(e.target.value))} style={S.input} placeholder="35,000" />
+            <input id="side-hustle-tax-1" type="text" inputMode="decimal" value={employment} onChange={(e) => handleAmountChange(e, setEmployment)} style={S.input} placeholder="35,000" />
           </div>
 
           <label htmlFor="side-hustle-tax-2" style={S.label}>Side Hustle Gross Income (Annual)</label>
           <div style={S.inputWrap}>
             <span style={S.pfx}>£</span>
-            <input id="side-hustle-tax-2" type="text" inputMode="decimal" value={sideIncome} onChange={(e) => setSideIncome(formatTypedAmount(e.target.value))} style={S.input} placeholder="8,000" />
+            <input id="side-hustle-tax-2" type="text" inputMode="decimal" value={sideIncome} onChange={(e) => handleAmountChange(e, setSideIncome)} style={S.input} placeholder="8,000" />
           </div>
 
           <label htmlFor="side-hustle-tax-3" style={S.label}>Allowable Expenses (Annual)</label>
           <div style={S.inputWrap}>
             <span style={S.pfx}>£</span>
-            <input id="side-hustle-tax-3" type="text" inputMode="decimal" value={expenses} onChange={(e) => setExpenses(formatTypedAmount(e.target.value))} style={S.input} placeholder="1,500" />
+            <input id="side-hustle-tax-3" type="text" inputMode="decimal" value={expenses} onChange={(e) => handleAmountChange(e, setExpenses)} style={S.input} placeholder="1,500" />
           </div>
 
           <span style={S.label}>Student Loan</span>
@@ -163,13 +163,13 @@ const S = {
   page: { fontFamily: "'Karla', sans-serif", background: "#f5f0eb", minHeight: "100vh", color: "#1a1a1a", padding: "24px 16px" },
   container: { maxWidth: 560, margin: "0 auto" },
   header: { textAlign: "center", marginBottom: 28 },
-  badge: { display: "inline-block", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "#9333ea", background: "rgba(147,51,234,0.08)", padding: "4px 12px", borderRadius: 100, marginBottom: 14 },
+  badge: { display: "inline-block", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "#7e22ce", background: "rgba(147,51,234,0.08)", padding: "4px 12px", borderRadius: 100, marginBottom: 14 },
   title: { fontFamily: "'Instrument Serif', serif", fontSize: "clamp(26px, 5vw, 36px)", fontWeight: 400, lineHeight: 1.15, marginBottom: 8 },
   sub: { fontSize: 14, color: "#6b6b6b", lineHeight: 1.6, maxWidth: 480, margin: "0 auto" },
   card: { background: "#fff", borderRadius: 16, padding: "24px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04)" },
   label: { display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#6b6b6b", textTransform: "uppercase", marginBottom: 6, marginTop: 16 },
   inputWrap: { display: "flex", alignItems: "center", background: "#f9f7f4", borderRadius: 10, border: "2px solid #e8e4de" },
-  pfx: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700, color: "#9333ea" },
+  pfx: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700, color: "#7e22ce" },
   input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", fontFamily: "'Karla', sans-serif" },
   toggleRow: { display: "flex", gap: 8 },
   toggle: { flex: 1, padding: "10px 6px", fontSize: 12, fontWeight: 600, border: "2px solid #e8e4de", borderRadius: 10, background: "#f9f7f4", color: "#6b6b6b", cursor: "pointer", fontFamily: "'Karla', sans-serif" },
@@ -185,7 +185,7 @@ const S = {
   breakdown: { marginTop: 20 },
   bTitle: { fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", color: "#6b6b6b", textTransform: "uppercase", marginBottom: 8 },
   bRow: { display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #f0ede8", fontSize: 14, color: "#555" },
-  effRate: { textAlign: "center", marginTop: 14, fontSize: 13, color: "#9333ea", fontWeight: 600 },
+  effRate: { textAlign: "center", marginTop: 14, fontSize: 13, color: "#7e22ce", fontWeight: 600 },
   info: { marginTop: 28, padding: "20px 0" },
   infoTitle: { fontFamily: "'Instrument Serif', serif", fontSize: 22, marginBottom: 12 },
   infoSub: { fontSize: 15, fontWeight: 700, marginTop: 14, marginBottom: 6 },

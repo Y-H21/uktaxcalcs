@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
-import { formatTypedAmount, keepNumber, readAmount } from "../lib/amounts";
+import { handleAmountChange, keepNumber, readAmount } from "../lib/amounts";
 import { calculateContractorPay } from "../lib/taxCalculations";
 import { TAX_YEAR } from "../lib/taxRates";
 
@@ -44,7 +44,7 @@ export default function ContractorCalc() {
   return (
     <div style={S.page}>
       <PageMeta
-        title="Contractor and Umbrella Take-Home Pay Calculator 2026/27 | UKTaxCalcs.co.uk"
+        title="Contractor and Umbrella Pay Calculator 2026/27 | UKTaxCalcs.co.uk"
         description="Work out take-home pay from your day rate, inside or outside IR35. Includes umbrella company fees, employer NI, corporation tax and dividend tax."
         path="/contractor"
       />
@@ -60,7 +60,7 @@ export default function ContractorCalc() {
           <label htmlFor="contractor-1" style={S.label}>Day Rate</label>
           <div style={S.inputWrap}>
             <span style={S.pfx}>£</span>
-            <input id="contractor-1" type="text" inputMode="decimal" value={dayRate} onChange={(e) => setDayRate(formatTypedAmount(e.target.value))} style={S.input} placeholder="500" />
+            <input id="contractor-1" type="text" inputMode="decimal" value={dayRate} onChange={(e) => handleAmountChange(e, setDayRate)} style={S.input} placeholder="500" />
             <span style={S.sfx}>/day</span>
           </div>
 
@@ -81,7 +81,7 @@ export default function ContractorCalc() {
               <label htmlFor="contractor-4" style={S.label}>Monthly Expenses</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input id="contractor-4" type="text" inputMode="decimal" value={expenses} onChange={(e) => setExpenses(formatTypedAmount(e.target.value))} style={S.input} />
+                <input id="contractor-4" type="text" inputMode="decimal" value={expenses} onChange={(e) => handleAmountChange(e, setExpenses)} style={S.input} />
               </div>
             </div>}
           </div>
@@ -108,7 +108,7 @@ export default function ContractorCalc() {
               <label htmlFor="contractor-5" style={S.label}>Umbrella Company Fee (Weekly)</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input id="contractor-5" type="text" inputMode="decimal" value={umbrellaFee} onChange={(e) => setUmbrellaFee(formatTypedAmount(e.target.value))} style={S.input} />
+                <input id="contractor-5" type="text" inputMode="decimal" value={umbrellaFee} onChange={(e) => handleAmountChange(e, setUmbrellaFee)} style={S.input} />
               </div>
             </>
           )}
@@ -167,7 +167,7 @@ export default function ContractorCalc() {
             {result.studentLoan > 0 && <div style={S.bRow}><span>Student Loan</span><span style={{ color: "#dc2626" }}>-{show(result.studentLoan)}</span></div>}
             {result.postgraduateLoan > 0 && <div style={S.bRow}><span>Master's Loan</span><span style={{ color: "#dc2626" }}>-{show(result.postgraduateLoan)}</span></div>}
             <div style={{ ...S.bRow, borderTop: "2px solid #1a1a1a", fontWeight: 700, paddingTop: 10 }}>
-              <span>Net Take-Home</span><span style={{ color: "#16a34a" }}>{show(result.netAnnual)}</span>
+              <span>Net Take-Home</span><span style={{ color: "#15803d" }}>{show(result.netAnnual)}</span>
             </div>
           </div>
 

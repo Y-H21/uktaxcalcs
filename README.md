@@ -42,4 +42,4 @@ flowchart LR
 
 ## Weekly check
 
-`.github/workflows/weekly-check.yml` runs every Monday and opens a GitHub issue if a page is down, a GOV.UK source changed, or a new tax year is close. It never edits the site.
+`.github/workflows/weekly-check.yml` runs every Monday and opens a GitHub issue if a page is down, a GOV.UK source changed, or a new tax year is close. It never edits the site. GitHub can pause scheduled checks on a public repository after about two months with no commits. If that happens, turn it back on in the Actions tab.

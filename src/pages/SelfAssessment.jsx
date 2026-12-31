@@ -7,7 +7,7 @@ import PageMeta from "../components/PageMeta";
 import { calculateSelfAssessment } from "../lib/taxCalculations";
 import { SELF_ASSESSMENT_YEARS } from "../lib/taxRates";
 
-const ACCENT = "#b45309";
+const ACCENT = "#92400e";
 
 const TAX_YEARS = [
   { id: "2025/26", label: "2025/26 (due Jan 2027)" },
@@ -64,7 +64,7 @@ export default function SelfAssessment() {
   return (
     <div style={styles.page}>
       <PageMeta
-        title="Self Assessment Tax Calculator 2025/26: What You Owe | UKTaxCalcs.co.uk"
+        title="Self Assessment Tax Calculator 2025/26 | UKTaxCalcs.co.uk"
         description="Work out your Self Assessment bill for 31 January 2027, including payments on account, Class 4 National Insurance, dividends, student and master's loans."
         path="/self-assessment"
       />

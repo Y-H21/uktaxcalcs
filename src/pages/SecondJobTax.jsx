@@ -102,7 +102,7 @@ export default function SecondJobTax() {
           </p>
           <h3 style={styles.infoHeading}>What tax code BR means</h3>
           <p style={styles.infoText}>
-            BR takes 20% from everything you earn in that job. That's right for many people. It takes too little if your total pay is over £50,270, and too much if your main job pays less than £12,570. You can check and change your codes in your <a href="https://www.gov.uk/check-income-tax-current-year">personal tax account on GOV.UK</a>.
+            BR takes 20% from everything you earn in that job, and SBR does the same in Scotland. It takes too much if your main job pays less than £12,570. In England, Wales and Northern Ireland, it takes too little if your total pay is over £50,270. In Scotland it's rarely exact, because there are more tax bands. You can check and change your codes in your <a href="https://www.gov.uk/check-income-tax-current-year">personal tax account on GOV.UK</a>.
           </p>
           <h3 style={styles.infoHeading}>Student loans</h3>
           <p style={styles.infoText}>

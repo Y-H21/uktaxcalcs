@@ -7,7 +7,7 @@ import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
 import { calculateLandlordTaxRise } from "../lib/taxCalculations";
 
-const ACCENT = "#15803d";
+const ACCENT = "#166534";
 
 const RATE_CHOICES = [
   { id: "announced", label: "Budget 2026 plan (24/44/49%)" },

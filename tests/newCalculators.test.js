@@ -144,7 +144,7 @@ test("student loan payoff", () => {
   const small = calculateLoanPayoff(loan);
   assertPounds(small.monthlyRepayment, 90); // 12,000 over the limit x 9% / 12
   assert.equal(small.isPaidOff, true);
-  assert.equal(small.endYear, 2028); // 12 months at £90
+  assert.equal(small.endYear, 2028); // 3 months at £90, then £82.31 once the limit rises in April 2027
   assert.ok(small.totalRepaid > 1000 && small.totalRepaid < 1030);
 
   // Under the limit: nothing repaid, all written off
@@ -181,4 +181,27 @@ test("nothing gives a negative or broken answer on empty boxes", () => {
     calculateSecondJob({ firstSalary: 0, secondSalary: 0, region: "scotland", loanPlan: "plan4" }).kept,
   ];
   for (const result of results) assert.equal(result, 0);
+});
+
+test("student loan: a loan cleared in December ends that year", () => {
+  const cleared = calculateLoanPayoff({
+    loanPlan: "plan5", balance: 1000, salary: 1000000, payRisePercent: 0, thresholdRisePercent: 0,
+    firstRepaymentYear: 2026, currentYear: 2027, currentMonth: 11,
+  });
+  assert.equal(cleared.endYear, 2027);
+});
+
+test("student loan: announced limits are used whatever rise is typed", () => {
+  const loan = {
+    loanPlan: "plan2", balance: 5000, salary: 35000, payRisePercent: 0,
+    firstRepaymentYear: 2023, currentYear: 2027, currentMonth: 0,
+  };
+  // Frozen until April 2030, so a rise makes no difference to the first 39 months. £42.11 x 39 = £1,642
+  const frozen = calculateLoanPayoff({ ...loan, balance: 1500, thresholdRisePercent: 0 });
+  const rising = calculateLoanPayoff({ ...loan, balance: 1500, thresholdRisePercent: 10 });
+  assertPounds(rising.totalRepaid, frozen.totalRepaid);
+  assert.notEqual(
+    calculateLoanPayoff({ ...loan, thresholdRisePercent: 10 }).totalRepaid,
+    calculateLoanPayoff({ ...loan, thresholdRisePercent: 0 }).totalRepaid
+  );
 });

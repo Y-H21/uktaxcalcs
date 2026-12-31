@@ -7,7 +7,7 @@ import PageMeta from "../components/PageMeta";
 import { calculateTakeHomePay } from "../lib/taxCalculations";
 import { TAX_YEAR } from "../lib/taxRates";
 
-const ACCENT = "#0f766e";
+const ACCENT = "#115e59";
 
 const REGIONS = [
   { id: "ruk", label: "England, Wales or NI" },

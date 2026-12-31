@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { formatTypedAmount, keepNumber, readAmount } from "../lib/amounts";
+import { handleAmountChange, keepNumber, readAmount } from "../lib/amounts";
 
 export { readAmount };
 
@@ -20,7 +20,7 @@ export function MoneyInput({ label, hint, value, onChange, placeholder = "0", ac
           type="text"
           inputMode="decimal"
           value={value}
-          onChange={(event) => onChange(formatTypedAmount(event.target.value))}
+          onChange={(event) => handleAmountChange(event, onChange)}
           placeholder={placeholder}
           style={styles.input}
         />

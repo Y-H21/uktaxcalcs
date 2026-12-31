@@ -4,7 +4,7 @@ import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
 import { calculateDividendTax } from "../lib/taxCalculations";
 
-const ACCENT = "#4d7c0f";
+const ACCENT = "#3f6212";
 const TAX_YEARS = [
   { id: "2026/27", label: "2026/27 (this year)" },
   { id: "2025/26", label: "2025/26 (last year)" },

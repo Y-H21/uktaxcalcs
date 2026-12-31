@@ -12,13 +12,13 @@ export const CATEGORIES = [
 export const CALCULATORS = [
   {
     path: "/self-assessment", category: "self-employed", linkLabel: "Self Assessment",
-    title: "Self Assessment Calculator", icon: "🧾", tag: "Due 31 January", color: "#b45309",
+    title: "Self Assessment Calculator", icon: "🧾", tag: "Due 31 January", color: "#92400e",
     description: "Work out what you'll owe HMRC on 31 January and 31 July, including payments on account.",
     related: ["/making-tax-digital", "/side-hustle-tax", "/dividend-tax"],
   },
   {
     path: "/side-hustle-tax", category: "self-employed", linkLabel: "Side hustle tax",
-    title: "Side Hustle Tax Calculator", icon: "⚡", tag: "Side income", color: "#9333ea",
+    title: "Side Hustle Tax Calculator", icon: "⚡", tag: "Side income", color: "#7e22ce",
     description: "Earning extra alongside your job? See how much tax you'll owe on your side income.",
     related: ["/self-assessment", "/second-job-tax", "/making-tax-digital"],
   },
@@ -36,7 +36,7 @@ export const CALCULATORS = [
   },
   {
     path: "/income-tax", category: "pay", linkLabel: "Income tax",
-    title: "Income Tax Calculator", icon: "💷", tag: "Employees", color: "#0f766e",
+    title: "Income Tax Calculator", icon: "💷", tag: "Employees", color: "#115e59",
     description: "See your take-home pay after income tax, National Insurance, pension and student loans. Includes bonuses, master's loans and Scotland.",
     related: ["/second-job-tax", "/student-loan", "/side-hustle-tax"],
   },
@@ -54,7 +54,7 @@ export const CALCULATORS = [
   },
   {
     path: "/dividend-tax", category: "investments", linkLabel: "Dividend tax",
-    title: "Dividend Tax Calculator", icon: "🪙", tag: "Higher rates", color: "#4d7c0f",
+    title: "Dividend Tax Calculator", icon: "🪙", tag: "Higher rates", color: "#3f6212",
     description: "Work out the tax on dividends from shares or your own company, on top of your salary.",
     related: ["/contractor", "/self-assessment", "/capital-gains-tax"],
   },
@@ -84,7 +84,7 @@ export const CALCULATORS = [
   },
   {
     path: "/landlord-tax-2027", category: "property", linkLabel: "Landlord tax 2027",
-    title: "Landlord Tax Rise Calculator", icon: "📈", tag: "Landlords", color: "#15803d",
+    title: "Landlord Tax Rise Calculator", icon: "📈", tag: "Landlords", color: "#166534",
     description: "See how much more tax you'll pay on your rent from April 2027, with mortgage interest included.",
     related: ["/landlord-register", "/making-tax-digital", "/rental-yield"],
   },

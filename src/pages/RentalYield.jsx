@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
-import { formatTypedAmount, keepNumber, readAmount } from "../lib/amounts";
+import { handleAmountChange, keepNumber, readAmount } from "../lib/amounts";
 
 const fmt = (amount) => (Math.round(amount) < 0 ? "-£" : "£") + Math.round(Math.abs(amount)).toLocaleString("en-GB");
 const pct = (n) => n.toFixed(2) + "%";
@@ -56,7 +56,7 @@ export default function RentalYieldCalc() {
           <label htmlFor="rental-yield-1" style={S.label}>Property Purchase Price</label>
           <div style={S.inputWrap}>
             <span style={S.pfx}>£</span>
-            <input id="rental-yield-1" type="text" inputMode="decimal" value={price} onChange={(e) => setPrice(formatTypedAmount(e.target.value))} style={S.input} placeholder="250,000" />
+            <input id="rental-yield-1" type="text" inputMode="decimal" value={price} onChange={(e) => handleAmountChange(e, setPrice)} style={S.input} placeholder="250,000" />
           </div>
 
           <div style={S.row}>
@@ -64,14 +64,14 @@ export default function RentalYieldCalc() {
               <label htmlFor="rental-yield-2" style={S.label}>Monthly Rent</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input id="rental-yield-2" type="text" inputMode="decimal" value={rent} onChange={(e) => setRent(formatTypedAmount(e.target.value))} style={S.input} />
+                <input id="rental-yield-2" type="text" inputMode="decimal" value={rent} onChange={(e) => handleAmountChange(e, setRent)} style={S.input} />
               </div>
             </div>
             <div style={S.field}>
               <label htmlFor="rental-yield-3" style={S.label}>Monthly Mortgage</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input id="rental-yield-3" type="text" inputMode="decimal" value={mortgage} onChange={(e) => setMortgage(formatTypedAmount(e.target.value))} style={S.input} />
+                <input id="rental-yield-3" type="text" inputMode="decimal" value={mortgage} onChange={(e) => handleAmountChange(e, setMortgage)} style={S.input} />
               </div>
             </div>
           </div>
@@ -88,14 +88,14 @@ export default function RentalYieldCalc() {
               <label htmlFor="rental-yield-5" style={S.label}>Monthly Maintenance</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input id="rental-yield-5" type="text" inputMode="decimal" value={maintenance} onChange={(e) => setMaintenance(formatTypedAmount(e.target.value))} style={S.input} />
+                <input id="rental-yield-5" type="text" inputMode="decimal" value={maintenance} onChange={(e) => handleAmountChange(e, setMaintenance)} style={S.input} />
               </div>
             </div>
             <div style={S.field}>
               <label htmlFor="rental-yield-7" style={S.label}>Monthly Insurance</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input id="rental-yield-7" type="text" inputMode="decimal" value={insurance} onChange={(e) => setInsurance(formatTypedAmount(e.target.value))} style={S.input} />
+                <input id="rental-yield-7" type="text" inputMode="decimal" value={insurance} onChange={(e) => handleAmountChange(e, setInsurance)} style={S.input} />
               </div>
             </div>
           </div>
@@ -138,7 +138,7 @@ export default function RentalYieldCalc() {
             <div style={S.bRow}><span>Mortgage Payments</span><span style={{ color: "#dc2626" }}>-{fmt(annualMortgage)}</span></div>
             <div style={{ ...S.bRow, borderTop: "2px solid #1a1a1a", fontWeight: 700, paddingTop: 10 }}>
               <span>Annual Cashflow</span>
-              <span style={{ color: annualCashflow >= 0 ? "#16a34a" : "#dc2626" }}>{fmt(annualCashflow)}</span>
+              <span style={{ color: annualCashflow >= 0 ? "#15803d" : "#dc2626" }}>{fmt(annualCashflow)}</span>
             </div>
           </div>
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
-import { formatTypedAmount, readAmount } from "../lib/amounts";
+import { handleAmountChange, readAmount } from "../lib/amounts";
 import { calculateStampDuty, getStampDutyBands } from "../lib/taxCalculations";
 import { RATES_CHECKED_ON, STAMP_DUTY, TAX_YEAR } from "../lib/taxRates";
 
@@ -50,7 +50,7 @@ export default function StampDutyCalc() {
               type="text"
               inputMode="decimal"
               value={price}
-              onChange={(e) => setPrice(formatTypedAmount(e.target.value))}
+              onChange={(e) => handleAmountChange(e, setPrice)}
               placeholder="e.g. 350,000"
               style={S.input}
             />
@@ -152,7 +152,7 @@ const S = {
   badge: {
     display: "inline-block",
     fontSize: 11, fontWeight: 700, letterSpacing: "0.1em",
-    color: "#0b7a4b", background: "rgba(11,122,75,0.1)",
+    color: "#065f46", background: "rgba(11,122,75,0.1)",
     padding: "4px 12px", borderRadius: 100, marginBottom: 16,
   },
   title: {
@@ -179,13 +179,13 @@ const S = {
     padding: "0 0 0 16px", fontSize: 22, fontWeight: 700, color: "#0b7a4b",
   },
   input: {
-    flex: 1, padding: "14px 16px", fontSize: 22, fontWeight: 700,
-    border: "none", background: "transparent", outline: "none",
+    flex: 1, minWidth: 0, padding: "14px 16px", fontSize: 22, fontWeight: 700,
+    border: "none", background: "transparent",
     fontFamily: "'Karla', sans-serif", color: "#1a1a1a",
   },
   toggleRow: { display: "flex", gap: 8 },
   toggle: {
-    flex: 1, padding: "10px 8px", fontSize: 13, fontWeight: 600,
+    flex: 1, minWidth: 0, padding: "10px 4px", fontSize: 13, fontWeight: 600,
     border: "2px solid #e8e4de", borderRadius: 10, background: "#f9f7f4",
     color: "#6b6b6b", cursor: "pointer", transition: "all 0.2s",
     fontFamily: "'Karla', sans-serif",

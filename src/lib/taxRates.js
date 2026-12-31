@@ -103,6 +103,16 @@ export const LOAN_TERMS = {
   postgraduate: { lowestInterest: 0.06, highestInterest: 0.06, writeOffYears: 30 },
 };
 
+// Repayment limits already announced for later years, by the April they start. Any year not listed is a guess.
+// https://www.gov.uk/government/news/student-loans-repayment-threshold-announcement
+// Plan 2 stays the same until April 2030:
+// https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/47a0f71c-157e-4933-88ec-6adfac4950f1
+export const ANNOUNCED_LOAN_THRESHOLDS = {
+  plan2: { 2027: 29385, 2028: 29385, 2029: 29385 },
+  plan5: { 2027: 26025 },
+  postgraduate: { 2027: 21000 },
+};
+
 // https://www.gov.uk/capital-gains-tax/rates
 export const CAPITAL_GAINS_TAX = {
   allowance: 3000,

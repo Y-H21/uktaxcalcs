@@ -54,7 +54,7 @@ export default function About() {
 
           <h2 style={styles.infoHeading}>What they can't do</h2>
           <p style={styles.infoText}>
-            Results are estimates. Each page says what it assumes and what it leaves out. Tax can depend on details we don't ask about, so check anything important with HMRC or a qualified adviser. Our <Link to="/terms">terms</Link> explain this in full.
+            Results are estimates. The pages explain the main things they assume or leave out. Tax can depend on details we don't ask about, so check anything important with HMRC or a qualified adviser. Our <Link to="/terms">terms</Link> explain this in full.
           </p>
 
           <h2 style={styles.infoHeading}>How the site is paid for</h2>

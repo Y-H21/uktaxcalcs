@@ -17,7 +17,7 @@ export default function Homepage() {
       {/* NAV */}
       <nav aria-label="Main" style={S.nav}>
         <div style={S.navInner}>
-          <img src="/logo.webp" alt="UKTaxCalcs" width="155" height="38" style={{ display: "block" }} />
+          <img src="/logo.webp" alt="UKTaxCalcs" width="155" height="38" style={{ display: "block", width: "clamp(126px, 40vw, 155px)", height: "auto" }} />
           <div style={S.navRight}>
             <a href="#tools" style={S.navLink}>Calculators</a>
             <Link to="/about" style={S.navLink}>About</Link>
@@ -87,7 +87,7 @@ export default function Homepage() {
             See <Link to="/about" style={S.textLink}>where our rates come from and how we check them</Link>.
           </p>
           <h3 style={S.seoSubtitle}>Common questions</h3>
-          <p><strong>How accurate are the results?</strong> They're estimates based on the published rates. Each page says what it assumes and leaves out. Check important figures with HMRC or a qualified adviser.</p>
+          <p><strong>How accurate are the results?</strong> They're estimates based on the published rates. Each page explains how it works. Check important figures with HMRC or a qualified adviser.</p>
           <p><strong>Do you cover Scotland and Wales?</strong> The income tax calculator includes Scottish rates. Wales uses the same income tax rates as England. Stamp duty covers England and Northern Ireland only, because Scotland and Wales have their own property taxes.</p>
           <p><strong>Something looks wrong. What should I do?</strong> Please <Link to="/about#contact" style={S.textLink}>tell us</Link>, and we'll check it.</p>
         </div>
@@ -114,8 +114,8 @@ const S = {
   page: { fontFamily: "'Karla', sans-serif", background: "#faf8f5", color: "#1a1a1a", overflowX: "hidden" },
 
   nav: { position: "fixed", top: 0, left: 0, right: 0, zIndex: 100, background: "rgba(255,255,255,0.95)", backdropFilter: "blur(12px)", borderBottom: "3px solid #ffc21a" },
-  navInner: { maxWidth: 960, margin: "0 auto", padding: "14px 24px", display: "flex", justifyContent: "space-between", alignItems: "center" },
-  navRight: { display: "flex", gap: 20 },
+  navInner: { maxWidth: 960, margin: "0 auto", padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 },
+  navRight: { display: "flex", gap: "clamp(12px, 4vw, 20px)" },
   navLink: { fontSize: 15, fontWeight: 600, color: "#0b3b2e", padding: "10px 0", textDecoration: "none" },
 
   hero: { maxWidth: 680, margin: "0 auto", padding: "120px 24px 40px", textAlign: "center" },

@@ -17,6 +17,12 @@ const LOAN_PLANS = [
 ];
 // The first April anyone on each plan could be asked to repay. Older loans have different write-off rules.
 const EARLIEST_REPAYMENT_YEAR = { plan1: 2007, plan2: 2013, plan4: 2008, plan5: 2026, postgraduate: 2019 };
+// Limits already announced are used in the sums, whatever yearly rise someone types.
+const LIMIT_NOTES = {
+  plan2: "The Plan 2 limit is frozen at £29,385 until April 2030, so we only use your figure after that.",
+  plan5: "The Plan 5 limit goes up to £26,025 in April 2027. We use your figure after that.",
+  postgraduate: "This limit stays at £21,000 until at least April 2028. It has often stayed the same, so you may want to try 0%.",
+};
 const LATEST_REPAYMENT_YEAR = 2033;
 
 const getThreshold = (loanPlan) =>
@@ -87,9 +93,10 @@ export default function StudentLoan() {
           <p style={styles.hint}>This is usually the April after you finished or left your course. It decides when your loan is written off.</p>
           <PercentInput label="How much you expect your pay to rise each year" value={payRisePercent} onChange={setPayRisePercent} accentColor={ACCENT} />
           <PercentInput label="How much the repayment limit might rise each year" value={thresholdRisePercent} onChange={setThresholdRisePercent} accentColor={ACCENT} />
+          {LIMIT_NOTES[loanPlan] && <p style={styles.hint}>{LIMIT_NOTES[loanPlan]}</p>}
 
           <div style={styles.headline} aria-live="polite">
-            <div style={styles.headlineLabel}>You repay each month</div>
+            <div style={styles.headlineLabel}>{result.hasStartedRepaying ? "You repay each month" : `Each month from April ${firstRepaymentYear}, on this salary`}</div>
             <div style={styles.headlineValue}>{formatPounds(result.monthlyRepayment)}</div>
             {hasBalance && (
               <div style={styles.headlineSplit}>

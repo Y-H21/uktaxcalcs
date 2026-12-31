@@ -132,6 +132,11 @@ export const POSTGRADUATE_LOAN = {
 // https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income
 export const TRADING_ALLOWANCE = 1000;
 
+// Announced in the October 2026 Budget. Needs Finance Bill 2026-27 to pass. The income level where
+// self-employed people have to send a tax return is due to rise to the same amount.
+// https://www.gov.uk/government/publications/income-tax-increasing-the-trading-allowance/increasing-the-trading-allowance
+export const TRADING_ALLOWANCE_FROM_2027 = 3000;
+
 // Bands of taxable income, after the personal allowance.
 // https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027
 export const SCOTTISH_INCOME_TAX_BANDS = [
@@ -167,6 +172,29 @@ export const SELF_ASSESSMENT_YEARS = {
 export const PAYMENTS_ON_ACCOUNT = {
   minimumBill: 1000,
   maximumShareTaxedAtSource: 0.8,
+};
+
+// Penalties for a 2025/26 tax return that's sent or paid late.
+// https://www.gov.uk/self-assessment-tax-returns/penalties
+// The exact days come from HMRC's own examples and definitions:
+// https://www.gov.uk/hmrc-internal-manuals/compliance-handbook/ch62140 (sending)
+// https://www.gov.uk/hmrc-internal-manuals/compliance-handbook/ch155100 (paying)
+// Interest follows the Bank of England rate, so it can change during the year:
+// https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates
+export const LATE_TAX_RETURN = {
+  taxYear: "2025/26",
+  deadline: "2027-01-31",
+  firstPenalty: 100,
+  dailyPenalty: 10,
+  dailyPenaltyStarts: "2027-05-01",
+  mostDailyPenaltyDays: 90,
+  // Each of these is 5% of the tax due, or £300 if that's more.
+  furtherPenaltyDates: ["2027-08-01", "2028-02-01"],
+  furtherPenaltyMinimum: 300,
+  // Each of these is 5% of the tax still unpaid.
+  latePaymentPenaltyDates: ["2027-03-03", "2027-08-03", "2028-02-03"],
+  penaltyRate: 0.05,
+  interestRate: 0.08,
 };
 
 // Who has to join Making Tax Digital for Income Tax, and when. Highest threshold first.

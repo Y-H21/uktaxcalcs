@@ -13,7 +13,7 @@ export const PARTNERS = [
     id: "taxfix",
     name: "Taxfix",
     text: "Get an accountant to prepare and send your tax return.",
-    pages: ["/self-assessment", "/side-hustle-tax", "/capital-gains-tax", "/dividend-tax"],
+    pages: ["/self-assessment", "/late-tax-return-penalty", "/side-hustle-tax", "/trading-allowance-2027", "/capital-gains-tax", "/dividend-tax"],
     programme: "https://taxfix.com/en-uk/affiliates/",
     approved: false,
     url: "",

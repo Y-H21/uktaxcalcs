@@ -14,13 +14,25 @@ export const CALCULATORS = [
     path: "/self-assessment", category: "self-employed", linkLabel: "Self Assessment",
     title: "Self Assessment Calculator", icon: "🧾", tag: "Due 31 January", color: "#92400e",
     description: "Work out what you'll owe HMRC on 31 January and 31 July, including payments on account.",
-    related: ["/making-tax-digital", "/side-hustle-tax", "/dividend-tax"],
+    related: ["/late-tax-return-penalty", "/making-tax-digital", "/side-hustle-tax"],
   },
   {
     path: "/side-hustle-tax", category: "self-employed", linkLabel: "Side hustle tax",
     title: "Side Hustle Tax Calculator", icon: "⚡", tag: "Side income", color: "#7e22ce",
     description: "Earning extra alongside your job? See how much tax you'll owe on your side income.",
-    related: ["/self-assessment", "/second-job-tax", "/making-tax-digital"],
+    related: ["/trading-allowance-2027", "/self-assessment", "/second-job-tax"],
+  },
+  {
+    path: "/trading-allowance-2027", category: "self-employed", linkLabel: "£3,000 trading allowance",
+    title: "£3,000 Trading Allowance Calculator", icon: "🛍️", tag: "From April 2027", color: "#a16207",
+    description: "The tax-free amount for side income is due to go from £1,000 to £3,000. See what you'd save.",
+    related: ["/side-hustle-tax", "/self-assessment", "/making-tax-digital"],
+  },
+  {
+    path: "/late-tax-return-penalty", category: "self-employed", linkLabel: "Late tax return penalty",
+    title: "Late Tax Return Penalty Calculator", icon: "⏰", tag: "Missed deadline", color: "#b91c1c",
+    description: "Missed 31 January? See the penalties and interest for sending your tax return or paying late.",
+    related: ["/self-assessment", "/side-hustle-tax", "/making-tax-digital"],
   },
   {
     path: "/making-tax-digital", category: "self-employed", linkLabel: "Making Tax Digital",

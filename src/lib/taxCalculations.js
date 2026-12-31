@@ -9,6 +9,7 @@ import {
   EMPLOYER_NI,
   INCOME_TAX,
   LANDLORD_REGISTER,
+  LATE_TAX_RETURN,
   LOAN_TERMS,
   MAKING_TAX_DIGITAL_STAGES,
   PAYMENTS_ON_ACCOUNT,
@@ -19,6 +20,7 @@ import {
   STAMP_DUTY,
   STUDENT_LOANS,
   TRADING_ALLOWANCE,
+  TRADING_ALLOWANCE_FROM_2027,
 } from "./taxRates.js";
 
 // ---------- Stamp duty ----------
@@ -299,6 +301,29 @@ export function calculateSideHustleTax(
   };
 }
 
+// Compares the £1,000 trading allowance with the £3,000 one planned for April 2027.
+// Today's tax rates are used for both, so the difference is only down to the allowance.
+export function compareTradingAllowances({ otherIncome, tradingIncome, expenses, region }) {
+  const calculateYearlyTax = region === "scotland" ? calculateScottishIncomeTax : calculateIncomeTax;
+
+  const workOutTax = (allowance) => {
+    const usesAllowance = expenses < allowance;
+    const deduction = usesAllowance ? Math.min(allowance, tradingIncome) : expenses;
+    const taxableProfit = Math.max(tradingIncome - deduction, 0);
+    const incomeTax = calculateYearlyTax(otherIncome + taxableProfit) - calculateYearlyTax(otherIncome);
+    const class4NI = calculateClass4NI(taxableProfit);
+    return {
+      usesAllowance, deduction, taxableProfit, incomeTax, class4NI,
+      tax: incomeTax + class4NI,
+      hasToReport: tradingIncome > allowance,
+    };
+  };
+
+  const now = workOutTax(TRADING_ALLOWANCE);
+  const from2027 = workOutTax(TRADING_ALLOWANCE_FROM_2027);
+  return { now, from2027, saving: now.tax - from2027.tax };
+}
+
 // ---------- Employee take-home pay ----------
 
 // The bonus is treated as one payment in a single month. Income tax is worked out on the whole year,
@@ -481,6 +506,35 @@ export function calculateRegisterFee(registrationDate, numberOfProperties = 1) {
     renewalDate, chargedDays, freeDays, feePerProperty,
     firstPayment: feePerProperty * numberOfProperties,
     yearlyPayment: LANDLORD_REGISTER.yearlyFee * numberOfProperties,
+  };
+}
+
+// ---------- Late tax return ----------
+
+// Dates are text such as "2027-02-15". A return sent or bill paid on the deadline day is on time.
+// taxDue is the tax for the year after any taken through a job. taxPaidLate is the part of it
+// that wasn't paid by the deadline.
+export function calculateLatePenalties({ taxDue, taxPaidLate, dateSent, datePaid }) {
+  const rules = LATE_TAX_RETURN;
+  // Counts the day the return is sent.
+  const daysSinceDailyStarted = daysBetween(rules.dailyPenaltyStarts, dateSent) + 1;
+  const dailyPenaltyDays = Math.min(Math.max(daysSinceDailyStarted, 0), rules.mostDailyPenaltyDays);
+  const furtherPenalty = Math.max(taxDue * rules.penaltyRate, rules.furtherPenaltyMinimum);
+
+  const firstPenalty = dateSent > rules.deadline ? rules.firstPenalty : 0;
+  const dailyPenalties = dailyPenaltyDays * rules.dailyPenalty;
+  const furtherPenalties = rules.furtherPenaltyDates.filter((date) => dateSent >= date).length * furtherPenalty;
+  const sendingPenalties = firstPenalty + dailyPenalties + furtherPenalties;
+
+  const latePaymentCount = rules.latePaymentPenaltyDates.filter((date) => datePaid >= date).length;
+  const payingPenalties = latePaymentCount * taxPaidLate * rules.penaltyRate;
+  const daysOfInterest = Math.max(daysBetween(rules.deadline, datePaid), 0);
+  const interest = (taxPaidLate * rules.interestRate * daysOfInterest) / 365;
+
+  return {
+    firstPenalty, dailyPenaltyDays, dailyPenalties, furtherPenalties, sendingPenalties,
+    latePaymentCount, payingPenalties, daysOfInterest, interest,
+    total: sendingPenalties + payingPenalties + interest,
   };
 }
 

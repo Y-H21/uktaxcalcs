@@ -11,11 +11,11 @@ flowchart LR
   list[sitePages.js<br>list of calculators] --> pages
   pages --> build[npm run build<br>a real HTML file for each page]
   build --> github[Push to main on GitHub]
-  github --> vercel[Vercel puts it live]
+  github --> cloudflare[Cloudflare puts it live]
 ```
 
 - **Built with:** React, React Router and Vite.
-- **Hosting:** Vercel builds every push. `main` is the live site and other branches get a private preview. `wrangler.jsonc` and `public/_headers` are there for moving to Cloudflare.
+- **Hosting:** Cloudflare Workers, set up in `wrangler.jsonc` and `public/_headers`. A push to `main` goes live. Cloudflare also runs the domain's DNS and forwards contact@uktaxcalcs.co.uk. Vercel still builds a copy, kept as a fallback, using `vercel.json`.
 - **Search engines:** `scripts/createPages.js` gives each page its own HTML, title, description and structured data.
 
 ## Commands

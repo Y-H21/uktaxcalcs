@@ -25,7 +25,7 @@ export default function Privacy() {
 
           <h2 style={styles.infoHeading}>Hosting</h2>
           <p style={styles.infoText}>
-            Our hosting company, Vercel, receives basic technical details when you open a page, such as your IP address and browser type. It needs these to send you the page and keep the site secure. Our legal reason for this is our legitimate interest in running a safe, working website. Vercel may handle this data outside the UK. See <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a>.
+            Our hosting company, Cloudflare, receives basic technical details when you open a page, such as your IP address and browser type. It needs these to send you the page and keep the site secure. Our legal reason for this is our legitimate interest in running a safe, working website. Cloudflare may handle this data outside the UK. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.
           </p>
 
           <h2 style={styles.infoHeading}>Analytics cookies</h2>
@@ -55,7 +55,7 @@ export default function Privacy() {
 
           <h2 style={styles.infoHeading}>If you email us</h2>
           <p style={styles.infoText}>
-            We use your email address and message only to reply and to fix problems, because it's in both our interests to answer you. We delete emails when we no longer need them. Please don't send your National Insurance number or bank details.
+            Emails to us also pass through Cloudflare, which forwards them to our Gmail inbox. We use your email address and message only to reply and to fix problems, because it's in both our interests to answer you. We delete emails when we no longer need them. Please don't send your National Insurance number or bank details.
           </p>
 
           <h2 style={styles.infoHeading}>Your rights</h2>

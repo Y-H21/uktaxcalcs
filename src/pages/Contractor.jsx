@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import { formatTypedAmount, keepNumber, readAmount } from "../lib/amounts";
 import { calculateContractorPay } from "../lib/taxCalculations";
 import { TAX_YEAR } from "../lib/taxRates";
 
@@ -14,12 +15,14 @@ export default function ContractorCalc() {
   const [studentLoan, setStudentLoan] = useState("none");
   const [postgraduateLoan, setPostgraduateLoan] = useState("no");
   const [payView, setPayView] = useState("yearly");
+  const [payRoute, setPayRoute] = useState("umbrella");
+  const [umbrellaFee, setUmbrellaFee] = useState("25");
   const [expenses, setExpenses] = useState("200");
 
-  const dr = parseFloat(dayRate) || 0;
-  const dpw = parseFloat(daysPerWeek) || 5;
-  const ww = parseFloat(weeksWorked) || 46;
-  const exp = parseFloat(expenses) || 0;
+  const dr = readAmount(dayRate);
+  const dpw = Math.min(readAmount(daysPerWeek), 7);
+  const ww = Math.min(readAmount(weeksWorked), 52);
+  const exp = readAmount(expenses);
 
   const result = calculateContractorPay({
     dayRate: dr,
@@ -29,78 +32,102 @@ export default function ContractorCalc() {
     loanPlan: studentLoan,
     hasPostgraduateLoan: postgraduateLoan === "yes",
     monthlyExpenses: exp,
+    isUmbrella: payRoute === "umbrella",
+    weeklyUmbrellaFee: readAmount(umbrellaFee),
   });
 
+  const isOutside = ir35 === "outside";
+  const isUmbrella = !isOutside && payRoute === "umbrella";
   const isMonthly = payView === "monthly";
   const show = (yearlyAmount) => fmt(isMonthly ? yearlyAmount / 12 : yearlyAmount);
 
   return (
     <div style={S.page}>
       <PageMeta
-        title="Contractor Take-Home Pay Calculator 2026/27 | UKTaxCalcs.co.uk"
-        description="See your take-home pay as a UK contractor inside or outside IR35, including employer NI, corporation tax and dividend tax."
+        title="Contractor and Umbrella Take-Home Pay Calculator 2026/27 | UKTaxCalcs.co.uk"
+        description="Work out take-home pay from your day rate, inside or outside IR35. Includes umbrella company fees, employer NI, corporation tax and dividend tax."
         path="/contractor"
       />
       <style>{css}</style>
-      <div style={S.container}>
+      <main id="main" style={S.container}>
         <div style={S.header}>
           <div style={S.badge}>{TAX_YEAR} TAX YEAR</div>
-          <h1 style={S.title}>Contractor Take-Home Pay Calculator</h1>
-          <p style={S.sub}>See your real take-home pay as a UK contractor — inside or outside IR35, with Ltd company optimisation.</p>
+          <h1 style={S.title}>Contractor and Umbrella Pay Calculator</h1>
+          <p style={S.sub}>See what you'll take home from your day rate through a limited company or an umbrella company.</p>
         </div>
 
         <div style={S.card}>
-          <label style={S.label}>Day Rate</label>
+          <label htmlFor="contractor-1" style={S.label}>Day Rate</label>
           <div style={S.inputWrap}>
             <span style={S.pfx}>£</span>
-            <input type="text" inputMode="numeric" value={dayRate} onChange={(e) => setDayRate(e.target.value.replace(/[^0-9]/g, ""))} style={S.input} placeholder="500" />
+            <input id="contractor-1" type="text" inputMode="decimal" value={dayRate} onChange={(e) => setDayRate(formatTypedAmount(e.target.value))} style={S.input} placeholder="500" />
             <span style={S.sfx}>/day</span>
           </div>
 
           <div style={S.row}>
             <div style={S.field}>
-              <label style={S.label}>Days/Week</label>
+              <label htmlFor="contractor-2" style={S.label}>Days/Week</label>
               <div style={S.inputWrap}>
-                <input type="text" inputMode="numeric" value={daysPerWeek} onChange={(e) => setDaysPerWeek(e.target.value)} style={S.input} />
+                <input id="contractor-2" type="text" inputMode="decimal" value={daysPerWeek} onChange={(e) => setDaysPerWeek(keepNumber(e.target.value))} style={S.input} />
               </div>
             </div>
             <div style={S.field}>
-              <label style={S.label}>Weeks/Year</label>
+              <label htmlFor="contractor-3" style={S.label}>Weeks/Year</label>
               <div style={S.inputWrap}>
-                <input type="text" inputMode="numeric" value={weeksWorked} onChange={(e) => setWeeksWorked(e.target.value)} style={S.input} />
+                <input id="contractor-3" type="text" inputMode="decimal" value={weeksWorked} onChange={(e) => setWeeksWorked(keepNumber(e.target.value))} style={S.input} />
               </div>
             </div>
-            <div style={S.field}>
-              <label style={S.label}>Monthly Expenses</label>
+            {isOutside && <div style={S.field}>
+              <label htmlFor="contractor-4" style={S.label}>Monthly Expenses</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input type="text" inputMode="numeric" value={expenses} onChange={(e) => setExpenses(e.target.value.replace(/[^0-9]/g, ""))} style={S.input} />
+                <input id="contractor-4" type="text" inputMode="decimal" value={expenses} onChange={(e) => setExpenses(formatTypedAmount(e.target.value))} style={S.input} />
               </div>
-            </div>
+            </div>}
           </div>
 
-          <label style={S.label}>IR35 Status</label>
-          <div style={S.toggleRow}>
+          <span style={S.label}>IR35 Status</span>
+          <div role="group" aria-label="IR35 Status" style={S.toggleRow}>
             {[["outside", "Outside IR35 (Ltd)"], ["inside", "Inside IR35 (PAYE)"]].map(([id, lbl]) => (
-              <button key={id} onClick={() => setIr35(id)} style={{ ...S.toggle, ...(ir35 === id ? S.toggleActive : {}) }}>{lbl}</button>
+              <button key={id} type="button" aria-pressed={ir35 === id} onClick={() => setIr35(id)} style={{ ...S.toggle, ...(ir35 === id ? S.toggleActive : {}) }}>{lbl}</button>
             ))}
           </div>
 
-          <label style={S.label}>Student Loan</label>
-          <div style={S.toggleRow}>
+          {!isOutside && (
+            <>
+              <span style={S.label}>How You're Paid</span>
+              <div role="group" aria-label="How You're Paid" style={S.toggleRow}>
+                {[["umbrella", "Umbrella company"], ["payroll", "Client or agency payroll"]].map(([id, lbl]) => (
+                  <button key={id} type="button" aria-pressed={payRoute === id} onClick={() => setPayRoute(id)} style={{ ...S.toggle, ...(payRoute === id ? S.toggleActive : {}) }}>{lbl}</button>
+                ))}
+              </div>
+            </>
+          )}
+          {isUmbrella && (
+            <>
+              <label htmlFor="contractor-5" style={S.label}>Umbrella Company Fee (Weekly)</label>
+              <div style={S.inputWrap}>
+                <span style={S.pfx}>£</span>
+                <input id="contractor-5" type="text" inputMode="decimal" value={umbrellaFee} onChange={(e) => setUmbrellaFee(formatTypedAmount(e.target.value))} style={S.input} />
+              </div>
+            </>
+          )}
+
+          <span style={S.label}>Student Loan</span>
+          <div role="group" aria-label="Student Loan" style={S.toggleRow}>
             {[["none", "None"], ["plan1", "Plan 1"], ["plan2", "Plan 2"], ["plan4", "Plan 4"], ["plan5", "Plan 5"]].map(([id, lbl]) => (
-              <button key={id} onClick={() => setStudentLoan(id)} style={{ ...S.toggle, ...(studentLoan === id ? S.toggleActive : {}) }}>{lbl}</button>
+              <button key={id} type="button" aria-pressed={studentLoan === id} onClick={() => setStudentLoan(id)} style={{ ...S.toggle, ...(studentLoan === id ? S.toggleActive : {}) }}>{lbl}</button>
             ))}
           </div>
 
-          <label style={S.label}>Master's or Doctoral Loan</label>
-          <div style={S.toggleRow}>
+          <span style={S.label}>Master's or Doctoral Loan</span>
+          <div role="group" aria-label="Master's or Doctoral Loan" style={S.toggleRow}>
             {[["no", "No"], ["yes", "Yes"]].map(([id, lbl]) => (
               <button key={id} type="button" aria-pressed={postgraduateLoan === id} onClick={() => setPostgraduateLoan(id)} style={{ ...S.toggle, ...(postgraduateLoan === id ? S.toggleActive : {}) }}>{lbl}</button>
             ))}
           </div>
 
-          <div style={S.bigResult}>
+          <div style={S.bigResult} aria-live="polite">
             <div style={S.bigLabel}>Your Take-Home Pay</div>
             <div style={S.bigRow}>
               <div>
@@ -115,20 +142,26 @@ export default function ContractorCalc() {
             </div>
           </div>
 
-          <label style={S.label}>Show Breakdown</label>
-          <div style={S.toggleRow}>
+          <span style={S.label}>Show Breakdown</span>
+          <div role="group" aria-label="Show Breakdown" style={S.toggleRow}>
             {[["monthly", "Monthly"], ["yearly", "Yearly"]].map(([id, lbl]) => (
               <button key={id} type="button" aria-pressed={payView === id} onClick={() => setPayView(id)} style={{ ...S.toggle, ...(payView === id ? S.toggleActive : {}) }}>{lbl}</button>
             ))}
           </div>
 
           <div style={S.breakdown}>
-            <div style={S.bRow}><span>{isMonthly ? "Gross Monthly (average)" : "Gross Annual"}</span><span style={{ fontWeight: 700 }}>{show(result.grossAnnual)}</span></div>
+            <div style={S.bRow}><span>{isUmbrella ? "Assignment Income" : "Gross Income"}{isMonthly ? " (monthly average)" : ""}</span><span style={{ fontWeight: 700 }}>{show(result.grossAnnual)}</span></div>
             {ir35 === "outside" && <div style={S.bRow}><span>Director's Salary</span><span>{show(result.salary || 0)}</span></div>}
             {ir35 === "outside" && <div style={S.bRow}><span>Business Expenses</span><span>-{show(result.expenses || 0)}</span></div>}
+            {isUmbrella && <>
+              <div style={S.bRow}><span>Umbrella Fee</span><span style={{ color: "#dc2626" }}>-{show(result.umbrellaFee)}</span></div>
+              <div style={S.bRow}><span>Employer NI</span><span style={{ color: "#dc2626" }}>-{show(result.employerNI)}</span></div>
+              <div style={S.bRow}><span>Apprenticeship Levy</span><span style={{ color: "#dc2626" }}>-{show(result.apprenticeshipLevy)}</span></div>
+              <div style={S.bRow}><span>Your Gross Pay</span><span style={{ fontWeight: 700 }}>{show(result.grossPay)}</span></div>
+            </>}
             <div style={S.bRow}><span>Income Tax</span><span style={{ color: "#dc2626" }}>-{show(result.incomeTax)}</span></div>
             <div style={S.bRow}><span>{ir35 === "outside" ? "Employee NI" : "National Insurance"}</span><span style={{ color: "#dc2626" }}>-{show(result.employeeNI)}</span></div>
-            {result.employerNI > 0 && <div style={S.bRow}><span>Employer NI (paid by your company)</span><span style={{ color: "#dc2626" }}>-{show(result.employerNI)}</span></div>}
+            {isOutside && result.employerNI > 0 && <div style={S.bRow}><span>Employer NI (paid by your company)</span><span style={{ color: "#dc2626" }}>-{show(result.employerNI)}</span></div>}
             {result.corporationTax > 0 && <div style={S.bRow}><span>Corporation Tax</span><span style={{ color: "#dc2626" }}>-{show(result.corporationTax)}</span></div>}
             {result.dividendTax > 0 && <div style={S.bRow}><span>Dividend Tax</span><span style={{ color: "#dc2626" }}>-{show(result.dividendTax)}</span></div>}
             {result.studentLoan > 0 && <div style={S.bRow}><span>Student Loan</span><span style={{ color: "#dc2626" }}>-{show(result.studentLoan)}</span></div>}
@@ -139,26 +172,27 @@ export default function ContractorCalc() {
           </div>
 
           <div style={S.effRate}>
-            Effective tax rate: {result.grossAnnual > 0 ? (((result.totalDeductions - result.studentLoan - result.postgraduateLoan) / result.grossAnnual) * 100).toFixed(1) : "0"}%
+            Tax and NI as a share of income: {result.grossAnnual > 0 ? (((result.totalDeductions - result.umbrellaFee - result.studentLoan - result.postgraduateLoan) / result.grossAnnual) * 100).toFixed(1) : "0"}%
           </div>
         </div>
 
         <div style={S.info}>
           <h2 style={S.infoTitle}>Understanding IR35 and Contractor Tax</h2>
           <p style={S.infoText}>IR35 is tax legislation that determines whether a contractor is genuinely self-employed or should be taxed as an employee. If your contract is "inside IR35," you pay tax and NI as if you were employed. "Outside IR35" means you can operate through a limited company, paying yourself a small salary and taking the rest as dividends, which usually leaves you with more.</p>
-          <p style={S.infoText}>For outside IR35, this calculator assumes one director who takes a £12,570 salary and all remaining profit as dividends. The company pays 15% employer NI on salary above £5,000. For inside IR35, it treats your day rate as your gross pay. If you work through an umbrella company, its fee and employer costs come out first, so your take-home pay will be lower.</p>
+          <p style={S.infoText}>For outside IR35, this calculator assumes one director who takes a £12,570 salary and all remaining profit as dividends. The company pays 15% employer NI on salary above £5,000. </p>
+          <h3 style={{ fontSize: 16, margin: "16px 0 6px" }}>Umbrella companies</h3>
+          <p style={S.infoText}>The day rate you agree is usually the assignment rate, not your pay. The umbrella company takes its fee, 15% employer NI and the 0.5% apprenticeship levy out of it first. What's left is your gross pay, and your own tax and NI then come out of that. Pick "Client or agency payroll" if you've been quoted a PAYE rate, where the employer pays those costs on top.</p>
+          <p style={S.infoText}>Your gross pay here includes holiday pay. We don't include pension payments, which would lower your take-home pay. GOV.UK explains <a href="https://www.gov.uk/guidance/working-through-an-umbrella-company">how umbrella companies work out your pay</a>.</p>
         </div>
 
         <div style={S.footer}>For illustrative purposes only. Consult an accountant for personalised tax advice. Rates for the {TAX_YEAR} tax year in England, Wales and Northern Ireland. Scottish income tax is different.</div>
         <PageLinks />
-      </div>
+      </main>
     </div>
   );
 }
 
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Karla:wght@400;500;600;700&display=swap');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #f5f0eb; }
 `;
 
@@ -174,7 +208,7 @@ const S = {
   inputWrap: { display: "flex", alignItems: "center", background: "#f9f7f4", borderRadius: 10, border: "2px solid #e8e4de" },
   pfx: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700, color: "#1e40af" },
   sfx: { padding: "0 12px 0 0", fontSize: 14, fontWeight: 600, color: "#6b6b6b" },
-  input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", outline: "none", fontFamily: "'Karla', sans-serif" },
+  input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", fontFamily: "'Karla', sans-serif" },
   row: { display: "flex", alignItems: "flex-end", gap: 10 },
   field: { flex: 1, minWidth: 0 },
   toggleRow: { display: "flex", gap: 8 },

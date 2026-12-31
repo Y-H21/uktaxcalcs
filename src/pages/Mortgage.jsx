@@ -1,24 +1,25 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import { formatTypedAmount, readAmount } from "../lib/amounts";
 import { calculateMortgage } from "../lib/taxCalculations";
 
 export default function MortgageCalc() {
-  const [salary, setSalary] = useState("55000");
+  const [salary, setSalary] = useState("55,000");
   const [salary2, setSalary2] = useState("");
   const [bonus, setBonus] = useState("");
   const [bonusShare, setBonusShare] = useState("0.5");
-  const [deposit, setDeposit] = useState("40000");
+  const [deposit, setDeposit] = useState("40,000");
   const [rate, setRate] = useState("4.5");
   const [term, setTerm] = useState("25");
 
-  const s1 = parseFloat(salary.replace(/,/g, "")) || 0;
-  const s2 = parseFloat(salary2.replace(/,/g, "")) || 0;
-  const dep = parseFloat(deposit.replace(/,/g, "")) || 0;
-  const r = parseFloat(rate) || 0;
+  const s1 = readAmount(salary);
+  const s2 = readAmount(salary2);
+  const dep = readAmount(deposit);
+  const r = readAmount(rate);
   const t = parseInt(term) || 25;
 
-  const yearlyBonus = parseFloat(bonus) || 0;
+  const yearlyBonus = readAmount(bonus);
   const totalIncome = s1 + s2 + yearlyBonus * Number(bonusShare);
   const maxBorrow = totalIncome * 4.5;
   const maxProperty = maxBorrow + dep;
@@ -38,7 +39,7 @@ export default function MortgageCalc() {
         path="/mortgage"
       />
       <style>{css}</style>
-      <div style={S.container}>
+      <main id="main" style={S.container}>
         <div style={S.header}>
           <div style={S.badge}>4.5X INCOME</div>
           <h1 style={S.title}>Mortgage Affordability Calculator</h1>
@@ -48,45 +49,45 @@ export default function MortgageCalc() {
         <div style={S.card}>
           <div style={S.row}>
             <div style={S.field}>
-              <label style={S.label}>Your Annual Salary</label>
+              <label htmlFor="mortgage-1" style={S.label}>Your Annual Salary</label>
               <div style={S.inputWrap}>
                 <span style={S.prefix}>£</span>
-                <input
-                  type="text" inputMode="numeric"
+                <input id="mortgage-1"
+                  type="text" inputMode="decimal"
                   value={salary}
-                  onChange={(e) => setSalary(e.target.value.replace(/[^0-9]/g, ""))}
+                  onChange={(e) => setSalary(formatTypedAmount(e.target.value))}
                   style={S.input} placeholder="55,000"
                 />
               </div>
             </div>
             <div style={S.field}>
-              <label style={S.label}>Partner's Salary (optional)</label>
+              <label htmlFor="mortgage-2" style={S.label}>Partner's Salary (optional)</label>
               <div style={S.inputWrap}>
                 <span style={S.prefix}>£</span>
-                <input
-                  type="text" inputMode="numeric"
+                <input id="mortgage-2"
+                  type="text" inputMode="decimal"
                   value={salary2}
-                  onChange={(e) => setSalary2(e.target.value.replace(/[^0-9]/g, ""))}
+                  onChange={(e) => setSalary2(formatTypedAmount(e.target.value))}
                   style={S.input} placeholder="0"
                 />
               </div>
             </div>
           </div>
 
-          <label style={{ ...S.label, marginTop: 16 }}>Yearly Bonuses (optional)</label>
+          <label htmlFor="mortgage-3" style={{ ...S.label, marginTop: 16 }}>Yearly Bonuses (optional)</label>
           <div style={S.inputWrap}>
             <span style={S.prefix}>£</span>
-            <input
-              type="text" inputMode="numeric"
+            <input id="mortgage-3"
+              type="text" inputMode="decimal"
               value={bonus}
-              onChange={(e) => setBonus(e.target.value.replace(/[^0-9]/g, ""))}
+              onChange={(e) => setBonus(formatTypedAmount(e.target.value))}
               style={S.input} placeholder="0"
             />
           </div>
           {yearlyBonus > 0 && (
             <>
-              <label style={{ ...S.label, marginTop: 16 }}>How Much of It the Lender Counts</label>
-              <div style={S.toggleRow}>
+              <span style={{ ...S.label, marginTop: 16 }}>How Much of It the Lender Counts</span>
+              <div role="group" aria-label="How Much of It the Lender Counts" style={S.toggleRow}>
                 {[["0", "None"], ["0.5", "Half"], ["1", "All"]].map(([id, lbl]) => (
                   <button key={id} type="button" aria-pressed={bonusShare === id} onClick={() => setBonusShare(id)} style={{ ...S.toggle, ...(bonusShare === id ? S.toggleActive : {}) }}>{lbl}</button>
                 ))}
@@ -96,21 +97,21 @@ export default function MortgageCalc() {
 
           <div style={{ ...S.row, marginTop: 16 }}>
             <div style={S.field}>
-              <label style={S.label}>Deposit</label>
+              <label htmlFor="mortgage-4" style={S.label}>Deposit</label>
               <div style={S.inputWrap}>
                 <span style={S.prefix}>£</span>
-                <input
-                  type="text" inputMode="numeric"
+                <input id="mortgage-4"
+                  type="text" inputMode="decimal"
                   value={deposit}
-                  onChange={(e) => setDeposit(e.target.value.replace(/[^0-9]/g, ""))}
+                  onChange={(e) => setDeposit(formatTypedAmount(e.target.value))}
                   style={S.input} placeholder="40,000"
                 />
               </div>
             </div>
             <div style={S.field}>
-              <label style={S.label}>Interest Rate (%)</label>
+              <label htmlFor="mortgage-5" style={S.label}>Interest Rate (%)</label>
               <div style={S.inputWrap}>
-                <input
+                <input id="mortgage-5"
                   type="text" inputMode="decimal"
                   value={rate}
                   onChange={(e) => setRate(e.target.value.replace(/[^0-9.]/g, ""))}
@@ -122,9 +123,9 @@ export default function MortgageCalc() {
           </div>
 
           <div style={S.field}>
-            <label style={S.label}>Mortgage Term</label>
+            <label htmlFor="mortgage-6" style={S.label}>Mortgage Term</label>
             <div style={S.sliderRow}>
-              <input
+              <input id="mortgage-6"
                 type="range" min="5" max="40" value={term}
                 onChange={(e) => setTerm(e.target.value)}
                 style={S.slider}
@@ -133,7 +134,7 @@ export default function MortgageCalc() {
             </div>
           </div>
 
-          <div style={S.results}>
+          <div style={S.results} aria-live="polite">
             <div style={S.resultCard}>
               <div style={S.rcLabel}>Max Property Price</div>
               <div style={S.rcValue}>£{fmt(maxProperty)}</div>
@@ -198,14 +199,12 @@ export default function MortgageCalc() {
           <p>For illustrative purposes only. Actual borrowing depends on individual lender criteria, credit score, and affordability assessment.</p>
         </div>
         <PageLinks />
-      </div>
+      </main>
     </div>
   );
 }
 
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Karla:wght@400;500;600;700&display=swap');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #f5f0eb; }
   input[type=range] { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 3px; background: #e0dbd4; outline: none; }
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #1a1a1a; cursor: pointer; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
@@ -225,7 +224,7 @@ const S = {
   inputWrap: { display: "flex", alignItems: "center", background: "#f9f7f4", borderRadius: 10, border: "2px solid #e8e4de", overflow: "hidden" },
   prefix: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700, color: "#2d6a4f" },
   suffix: { padding: "0 12px 0 0", fontSize: 16, fontWeight: 700, color: "#2d6a4f" },
-  input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", outline: "none", fontFamily: "'Karla', sans-serif", color: "#1a1a1a" },
+  input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", fontFamily: "'Karla', sans-serif", color: "#1a1a1a" },
   sliderRow: { display: "flex", alignItems: "center", gap: 16 },
   slider: { flex: 1 },
   sliderVal: { fontSize: 16, fontWeight: 700, color: "#1a1a1a", minWidth: 70, textAlign: "right" },

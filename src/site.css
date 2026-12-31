@@ -1,0 +1,35 @@
+/* Fonts are served from our own site, so visitors' details aren't sent to Google. */
+@font-face {
+  font-family: 'Karla';
+  src: url('/fonts/karla.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: #f5f0eb; }
+
+/* Everything that can be reached with a keyboard shows where you are. */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 2px;
+}
+.money-box input:focus-visible { outline: none; }
+.money-box:focus-within { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+
+.skip-link { position: absolute; left: -9999px; top: 8px; z-index: 200; padding: 10px 16px; background: #fff; color: #0b3b2e; font-family: 'Karla', sans-serif; font-weight: 700; }
+.skip-link:focus { left: 8px; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

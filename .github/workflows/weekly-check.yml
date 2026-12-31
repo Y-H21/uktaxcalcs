@@ -1,0 +1,44 @@
+# Checks the live site and the GOV.UK pages behind the rates every Monday.
+# If something needs attention it opens an issue, or adds to the one already open.
+# It can't change the code or the live site.
+name: Weekly check
+on:
+  schedule:
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run the checks
+        id: checks
+        run: |
+          needs_attention=false
+          {
+            echo "## Live site"
+            node scripts/checkLiveSite.js || needs_attention=true
+            echo
+            echo "## GOV.UK rates"
+            node scripts/checkRateSources.js || needs_attention=true
+            echo
+            echo "## Calculator tests"
+            if node --test tests/*.test.js > test-output.txt; then echo "All passing."; else echo "Some tests are failing. Run npm test."; needs_attention=true; fi
+          } > report.md 2>&1
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "needs_attention=$needs_attention" >> "$GITHUB_OUTPUT"
+      - name: Open or update an issue
+        if: steps.checks.outputs.needs_attention == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          open_issue=$(gh issue list --state open --search "Weekly check needs attention in:title" --json number --jq '.[0].number')
+          if [ -n "$open_issue" ]; then gh issue comment "$open_issue" --body-file report.md
+          else gh issue create --title "Weekly check needs attention" --body-file report.md; fi

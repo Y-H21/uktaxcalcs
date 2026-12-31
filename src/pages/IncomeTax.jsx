@@ -87,7 +87,7 @@ export default function IncomeTax() {
         path="/income-tax"
       />
       <style>{calculatorCss}</style>
-      <main style={styles.container}>
+      <main id="main" style={styles.container}>
         <header style={styles.header}>
           <div style={{ ...styles.badge, color: ACCENT, background: `${ACCENT}14` }}>{TAX_YEAR} TAX YEAR</div>
           <h1 style={styles.title}>Income Tax Calculator</h1>

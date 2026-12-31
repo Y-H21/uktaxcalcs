@@ -1,13 +1,14 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import { formatTypedAmount, keepNumber, readAmount } from "../lib/amounts";
 
 const fmt = (amount) => (Math.round(amount) < 0 ? "-£" : "£") + Math.round(Math.abs(amount)).toLocaleString("en-GB");
 const pct = (n) => n.toFixed(2) + "%";
 
 export default function RentalYieldCalc() {
-  const [price, setPrice] = useState("250000");
-  const [rent, setRent] = useState("1200");
+  const [price, setPrice] = useState("250,000");
+  const [rent, setRent] = useState("1,200");
   const [mortgage, setMortgage] = useState("800");
   const [mgmt, setMgmt] = useState("10");
   const [maintenance, setMaintenance] = useState("100");
@@ -15,13 +16,13 @@ export default function RentalYieldCalc() {
   const [void_, setVoid] = useState("4");
 
   
-  const p = parseFloat(price.replace(/,/g, "")) || 0;
-  const r = parseFloat(rent.replace(/,/g, "")) || 0;
-  const m = parseFloat(mortgage.replace(/,/g, "")) || 0;
-  const mg = parseFloat(mgmt) || 0;
-  const mt = parseFloat(maintenance) || 0;
-  const ins = parseFloat(insurance) || 0;
-  const vd = parseFloat(void_) || 0;
+  const p = readAmount(price);
+  const r = readAmount(rent);
+  const m = readAmount(mortgage);
+  const mg = readAmount(mgmt);
+  const mt = readAmount(maintenance);
+  const ins = readAmount(insurance);
+  const vd = readAmount(void_);
 
   const annualRent = r * 12;
   const effectiveRent = annualRent * (1 - vd / 100);
@@ -44,7 +45,7 @@ export default function RentalYieldCalc() {
         path="/rental-yield"
       />
       <style>{css}</style>
-      <div style={S.container}>
+      <main id="main" style={S.container}>
         <div style={S.header}>
           <div style={S.badge}>BUY-TO-LET</div>
           <h1 style={S.title}>Rental Yield Calculator</h1>
@@ -52,54 +53,63 @@ export default function RentalYieldCalc() {
         </div>
 
         <div style={S.card}>
-          <label style={S.label}>Property Purchase Price</label>
+          <label htmlFor="rental-yield-1" style={S.label}>Property Purchase Price</label>
           <div style={S.inputWrap}>
             <span style={S.pfx}>£</span>
-            <input type="text" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9]/g, ""))} style={S.input} placeholder="250,000" />
+            <input id="rental-yield-1" type="text" inputMode="decimal" value={price} onChange={(e) => setPrice(formatTypedAmount(e.target.value))} style={S.input} placeholder="250,000" />
           </div>
 
           <div style={S.row}>
             <div style={S.field}>
-              <label style={S.label}>Monthly Rent</label>
+              <label htmlFor="rental-yield-2" style={S.label}>Monthly Rent</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input type="text" inputMode="numeric" value={rent} onChange={(e) => setRent(e.target.value.replace(/[^0-9]/g, ""))} style={S.input} />
+                <input id="rental-yield-2" type="text" inputMode="decimal" value={rent} onChange={(e) => setRent(formatTypedAmount(e.target.value))} style={S.input} />
               </div>
             </div>
             <div style={S.field}>
-              <label style={S.label}>Monthly Mortgage</label>
+              <label htmlFor="rental-yield-3" style={S.label}>Monthly Mortgage</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input type="text" inputMode="numeric" value={mortgage} onChange={(e) => setMortgage(e.target.value.replace(/[^0-9]/g, ""))} style={S.input} />
+                <input id="rental-yield-3" type="text" inputMode="decimal" value={mortgage} onChange={(e) => setMortgage(formatTypedAmount(e.target.value))} style={S.input} />
               </div>
             </div>
           </div>
 
           <div style={S.row}>
             <div style={S.field}>
-              <label style={S.label}>Management Fee %</label>
+              <label htmlFor="rental-yield-4" style={S.label}>Management Fee %</label>
               <div style={S.inputWrap}>
-                <input type="text" inputMode="decimal" value={mgmt} onChange={(e) => setMgmt(e.target.value)} style={S.input} />
+                <input id="rental-yield-4" type="text" inputMode="decimal" value={mgmt} onChange={(e) => setMgmt(keepNumber(e.target.value))} style={S.input} />
                 <span style={S.sfx}>%</span>
               </div>
             </div>
             <div style={S.field}>
-              <label style={S.label}>Monthly Maintenance</label>
+              <label htmlFor="rental-yield-5" style={S.label}>Monthly Maintenance</label>
               <div style={S.inputWrap}>
                 <span style={S.pfx}>£</span>
-                <input type="text" inputMode="numeric" value={maintenance} onChange={(e) => setMaintenance(e.target.value)} style={S.input} />
+                <input id="rental-yield-5" type="text" inputMode="decimal" value={maintenance} onChange={(e) => setMaintenance(formatTypedAmount(e.target.value))} style={S.input} />
               </div>
             </div>
             <div style={S.field}>
-              <label style={S.label}>Void Rate %</label>
+              <label htmlFor="rental-yield-7" style={S.label}>Monthly Insurance</label>
               <div style={S.inputWrap}>
-                <input type="text" inputMode="decimal" value={void_} onChange={(e) => setVoid(e.target.value)} style={S.input} />
+                <span style={S.pfx}>£</span>
+                <input id="rental-yield-7" type="text" inputMode="decimal" value={insurance} onChange={(e) => setInsurance(formatTypedAmount(e.target.value))} style={S.input} />
+              </div>
+            </div>
+          </div>
+          <div style={S.row}>
+            <div style={S.field}>
+              <label htmlFor="rental-yield-6" style={S.label}>Void Rate %</label>
+              <div style={S.inputWrap}>
+                <input id="rental-yield-6" type="text" inputMode="decimal" value={void_} onChange={(e) => setVoid(keepNumber(e.target.value))} style={S.input} />
                 <span style={S.sfx}>%</span>
               </div>
             </div>
           </div>
 
-          <div style={S.results}>
+          <div style={S.results} aria-live="polite">
             <div style={{ ...S.rCard, background: "#0b3b2e" }}>
               <div style={S.rLabel}>Gross Yield</div>
               <div style={{ ...S.rVal, color: "#fff" }}>{pct(grossYield)}</div>
@@ -146,14 +156,12 @@ export default function RentalYieldCalc() {
         <div style={S.footer}>For illustrative purposes only. Does not include stamp duty surcharge, legal fees, or tax on rental income.</div>
         <p style={{ textAlign: "center", fontSize: 15, lineHeight: 1.6, marginTop: 16 }}>Tax on rent is due to rise in April 2027. <a href="/landlord-tax-2027">See what it could cost you</a>.</p>
         <PageLinks />
-      </div>
+      </main>
     </div>
   );
 }
 
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Karla:wght@400;500;600;700&display=swap');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #f5f0eb; }
 `;
 
@@ -169,7 +177,7 @@ const S = {
   inputWrap: { display: "flex", alignItems: "center", background: "#f9f7f4", borderRadius: 10, border: "2px solid #e8e4de" },
   pfx: { padding: "0 0 0 12px", fontSize: 18, fontWeight: 700, color: "#065f46" },
   sfx: { padding: "0 12px 0 0", fontSize: 14, fontWeight: 600, color: "#6b6b6b" },
-  input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", outline: "none", fontFamily: "'Karla', sans-serif" },
+  input: { flex: 1, minWidth: 0, width: "100%", padding: "12px", fontSize: 18, fontWeight: 700, border: "none", background: "transparent", fontFamily: "'Karla', sans-serif" },
   row: { display: "flex", gap: 10 },
   field: { flex: 1, minWidth: 0 },
   results: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 24 },

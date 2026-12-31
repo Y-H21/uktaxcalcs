@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { calculatorCss, DateInput, formatPounds, SelectInput, styles } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
@@ -33,11 +33,18 @@ function Row({ label, value, isTotal = false }) {
 }
 
 export default function LandlordRegister() {
-  const today = getToday();
   const earliestDate = LANDLORD_REGISTER.serviceOpened;
+  // The page is built ahead of time, so today's date is only filled in once it opens in a browser.
+  const [today, setToday] = useState(earliestDate);
   const [regionId, setRegionId] = useState("west-midlands");
   const [propertyCount, setPropertyCount] = useState("1");
-  const [registrationDate, setRegistrationDate] = useState(today > earliestDate ? today : earliestDate);
+  const [registrationDate, setRegistrationDate] = useState(earliestDate);
+
+  useEffect(() => {
+    const currentDate = getToday();
+    setToday(currentDate);
+    if (currentDate > earliestDate) setRegistrationDate(currentDate);
+  }, [earliestDate]);
 
   const region = LANDLORD_REGISTER.regions.find((option) => option.id === regionId);
   const daysLeft = daysBetween(today, region.deadline);
@@ -53,7 +60,7 @@ export default function LandlordRegister() {
         path="/landlord-register"
       />
       <style>{calculatorCss}</style>
-      <main style={styles.container}>
+      <main id="main" style={styles.container}>
         <header style={styles.header}>
           <div style={{ ...styles.badge, color: ACCENT, background: `${ACCENT}14` }}>LANDLORDS IN ENGLAND</div>
           <h1 style={styles.title}>Landlord register deadline and fee</h1>

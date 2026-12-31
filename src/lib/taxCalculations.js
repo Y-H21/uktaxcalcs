@@ -1,4 +1,6 @@
 import {
+  APPRENTICESHIP_LEVY_RATE,
+  CAPITAL_GAINS_TAX,
   CLASS_4_NI,
   CORPORATION_TAX,
   DIVIDEND_TAX,
@@ -6,6 +8,7 @@ import {
   EMPLOYER_NI,
   INCOME_TAX,
   LANDLORD_REGISTER,
+  LOAN_TERMS,
   MAKING_TAX_DIGITAL_STAGES,
   PAYMENTS_ON_ACCOUNT,
   POSTGRADUATE_LOAN,
@@ -128,6 +131,32 @@ export function calculateClass4NI(taxableProfit) {
   );
 }
 
+// Someone with a job as well as self-employed profit has a yearly limit on Class 4.
+// HMRC can charge the full amount first, so this is what they may be able to get back.
+// Follows regulation 100 of SI 2001/1004: https://www.legislation.gov.uk/uksi/2001/1004/regulation/100
+export function calculateClass4Saving(taxableProfit, salary) {
+  const fullClass4 = calculateClass4NI(taxableProfit);
+  const bandWidth = CLASS_4_NI.upperProfitsLimit - CLASS_4_NI.lowerProfitsLimit;
+  const profitInBand = Math.max(Math.min(taxableProfit, CLASS_4_NI.upperProfitsLimit) - CLASS_4_NI.lowerProfitsLimit, 0);
+  const mainClass4 = profitInBand * CLASS_4_NI.mainRate;
+  const mainClass1 =
+    Math.max(Math.min(salary, EMPLOYEE_NI.upperEarningsLimit) - EMPLOYEE_NI.primaryThreshold, 0) * EMPLOYEE_NI.mainRate;
+  if (mainClass1 === 0) return 0;
+
+  const mainRateLeft = bandWidth * CLASS_4_NI.mainRate - mainClass1;
+  let mostClass4;
+  if (mainRateLeft > mainClass1 + mainClass4) {
+    mostClass4 = mainRateLeft;
+  } else {
+    const mainRateDue = Math.max(mainRateLeft, 0);
+    const profitAtMainRate = mainRateDue / CLASS_4_NI.mainRate;
+    const profitAtUpperRate =
+      Math.max(profitInBand - profitAtMainRate, 0) + Math.max(taxableProfit - CLASS_4_NI.upperProfitsLimit, 0);
+    mostClass4 = mainRateDue + profitAtUpperRate * CLASS_4_NI.upperRate;
+  }
+  return Math.max(fullClass4 - mostClass4, 0);
+}
+
 export function calculateStudentLoan(totalIncome, loanPlan, thresholds = STUDENT_LOANS.thresholds) {
   const repaymentThreshold = thresholds[loanPlan];
   if (repaymentThreshold === undefined) return 0;
@@ -162,6 +191,18 @@ function getDirectorSalary(availableMoney) {
   return Math.min(affordableSalary, INCOME_TAX.personalAllowance);
 }
 
+// An umbrella company takes its fee, employer NI and the apprenticeship levy out of the
+// assignment rate first. What's left is the contractor's gross pay, including holiday pay.
+export function calculateUmbrellaGrossPay(assignmentIncome, umbrellaFee) {
+  const moneyForPay = Math.max(assignmentIncome - umbrellaFee, 0);
+  const payWithoutNI = moneyForPay / (1 + APPRENTICESHIP_LEVY_RATE);
+  if (payWithoutNI <= EMPLOYER_NI.secondaryThreshold) return payWithoutNI;
+  return (
+    (moneyForPay + EMPLOYER_NI.secondaryThreshold * EMPLOYER_NI.rate) /
+    (1 + EMPLOYER_NI.rate + APPRENTICESHIP_LEVY_RATE)
+  );
+}
+
 export function calculateContractorPay({
   dayRate,
   daysPerWeek,
@@ -170,19 +211,27 @@ export function calculateContractorPay({
   loanPlan,
   hasPostgraduateLoan = false,
   monthlyExpenses,
+  isUmbrella = false, // Only used inside IR35. False means the day rate is already the PAYE rate.
+  weeklyUmbrellaFee = 0,
 }) {
   const grossAnnual = dayRate * daysPerWeek * weeksPerYear;
 
   if (ir35Status === "inside") {
-    const incomeTax = calculateIncomeTax(grossAnnual);
-    const employeeNI = calculateEmployeeNI(grossAnnual);
-    const studentLoan = calculateStudentLoan(grossAnnual, loanPlan);
-    const postgraduateLoan = calculatePostgraduateLoan(grossAnnual, hasPostgraduateLoan);
-    const totalDeductions = incomeTax + employeeNI + studentLoan + postgraduateLoan;
+    const umbrellaFee = isUmbrella ? Math.min(weeklyUmbrellaFee * weeksPerYear, grossAnnual) : 0;
+    const grossPay = isUmbrella ? calculateUmbrellaGrossPay(grossAnnual, umbrellaFee) : grossAnnual;
+    const employerNI = isUmbrella ? calculateEmployerNI(grossPay) : 0;
+    const apprenticeshipLevy = isUmbrella ? grossPay * APPRENTICESHIP_LEVY_RATE : 0;
+    const incomeTax = calculateIncomeTax(grossPay);
+    const employeeNI = calculateEmployeeNI(grossPay);
+    const studentLoan = calculateStudentLoan(grossPay, loanPlan);
+    const postgraduateLoan = calculatePostgraduateLoan(grossPay, hasPostgraduateLoan);
+    const totalDeductions =
+      umbrellaFee + employerNI + apprenticeshipLevy + incomeTax + employeeNI + studentLoan + postgraduateLoan;
     const netAnnual = grossAnnual - totalDeductions;
     return {
-      grossAnnual, incomeTax, employeeNI, studentLoan, postgraduateLoan, totalDeductions, netAnnual,
-      salary: 0, expenses: 0, employerNI: 0, corporationTax: 0, dividendTax: 0,
+      grossAnnual, grossPay, umbrellaFee, employerNI, apprenticeshipLevy,
+      incomeTax, employeeNI, studentLoan, postgraduateLoan, totalDeductions, netAnnual,
+      salary: 0, expenses: 0, corporationTax: 0, dividendTax: 0,
       netMonthly: netAnnual / 12,
     };
   }
@@ -203,6 +252,7 @@ export function calculateContractorPay({
 
   return {
     grossAnnual, salary, expenses, employerNI, corporationTax, dividends, dividendTax,
+    umbrellaFee: 0, apprenticeshipLevy: 0,
     studentLoan, postgraduateLoan, totalDeductions, netAnnual,
     incomeTax: salaryTax,
     employeeNI: 0,
@@ -241,6 +291,7 @@ export function calculateSideHustleTax(
   return {
     sideIncome, expenses, deduction, usesTradingAllowance, taxableProfit, totalIncome,
     incomeTax, class4NI, totalTax, studentLoan, postgraduateLoan, totalToPay, taxBand,
+    class4Saving: calculateClass4Saving(taxableProfit, employmentSalary),
     takeHome: sideIncome - expenses - totalToPay,
     effectiveRate: sideIncome > 0 ? (totalTax / sideIncome) * 100 : 0,
     needsTaxReturn: sideIncome > TRADING_ALLOWANCE,
@@ -362,6 +413,7 @@ export function calculateSelfAssessment({
     tradingDeduction, tradingProfit, usesTradingAllowance,
     totalIncome: nonDividendIncome + dividends,
     personalAllowance: getPersonalAllowance(nonDividendIncome + dividends),
+    class4Saving: calculateClass4Saving(tradingProfit, employmentSalary),
     incomeTax, class4NI, studentLoan, postgraduateLoan, payeTax, totalBill, balancingPayment,
     needsPaymentsOnAccount, paymentOnAccount,
     dueInJanuary: balancingPayment + paymentOnAccount,
@@ -465,5 +517,137 @@ export function calculateLandlordTaxRise({ otherIncome, rentReceived, rentalCost
     extraTax: from2027.tax - now.tax,
     keptNow: cashBeforeTax - now.tax,
     keptFrom2027: cashBeforeTax - from2027.tax,
+  };
+}
+
+// ---------- Dividend tax ----------
+
+// Splits dividends into the parts taxed at each rate. Dividends sit on top of other income.
+export function calculateDividendTax({ otherIncome, dividends, taxYear }) {
+  const rates = SELF_ASSESSMENT_YEARS[taxYear].dividendTax;
+  const { salaryTax, dividendTax } = calculateSalaryAndDividendTax(otherIncome, dividends, rates);
+  const personalAllowance = getPersonalAllowance(otherIncome + dividends);
+  const taxableOther = Math.max(otherIncome - personalAllowance, 0);
+  const coveredByPersonalAllowance = Math.min(Math.max(personalAllowance - otherIncome, 0), dividends);
+  const taxableDividends = dividends - coveredByPersonalAllowance;
+  const coveredByDividendAllowance = Math.min(taxableDividends, rates.allowance);
+
+  const taxedFrom = taxableOther + coveredByDividendAllowance;
+  const taxedTo = taxableOther + taxableDividends;
+  const amountBetween = (bandStart, bandEnd) =>
+    Math.max(Math.min(taxedTo, bandEnd) - Math.max(taxedFrom, bandStart), 0);
+
+  // Dividends that take income over £100,000 also shrink the tax-free allowance on other income.
+  const extraTaxOnOtherIncome = salaryTax - calculateIncomeTax(otherIncome);
+  const totalTax = dividendTax + extraTaxOnOtherIncome;
+  return {
+    rates, dividendTax, extraTaxOnOtherIncome, totalTax,
+    coveredByPersonalAllowance, coveredByDividendAllowance,
+    atBasicRate: amountBetween(0, INCOME_TAX.basicBandWidth),
+    atHigherRate: amountBetween(INCOME_TAX.basicBandWidth, INCOME_TAX.higherBandLimit),
+    atAdditionalRate: amountBetween(INCOME_TAX.higherBandLimit, Infinity),
+    kept: dividends - totalTax,
+  };
+}
+
+// ---------- Capital gains tax ----------
+
+export function calculateCapitalGainsTax({ salePrice, purchasePrice, costs, losses, otherIncome }) {
+  const profit = salePrice - purchasePrice - costs;
+  const gainAfterLosses = Math.max(profit - losses, 0);
+  const allowanceUsed = Math.min(gainAfterLosses, CAPITAL_GAINS_TAX.allowance);
+  const taxableGain = gainAfterLosses - allowanceUsed;
+
+  // Gains use whatever is left of the basic rate band after income.
+  const taxableIncome = Math.max(otherIncome - getPersonalAllowance(otherIncome), 0);
+  const basicBandLeft = Math.max(INCOME_TAX.basicBandWidth - taxableIncome, 0);
+  const atBasicRate = Math.min(taxableGain, basicBandLeft);
+  const atHigherRate = taxableGain - atBasicRate;
+  const tax = atBasicRate * CAPITAL_GAINS_TAX.basicRate + atHigherRate * CAPITAL_GAINS_TAX.higherRate;
+  return { profit, allowanceUsed, taxableGain, atBasicRate, atHigherRate, tax, kept: profit - tax };
+}
+
+// ---------- Second job ----------
+
+// Income tax is worked out on both jobs together. National Insurance and student loans are
+// worked out on each job separately.
+export function calculateSecondJob({ firstSalary, secondSalary, region, loanPlan, hasPostgraduateLoan = false }) {
+  const calculateYearlyTax = region === "scotland" ? calculateScottishIncomeTax : calculateIncomeTax;
+  const calculateLoans = (salary) =>
+    calculateStudentLoan(salary, loanPlan) + calculatePostgraduateLoan(salary, hasPostgraduateLoan);
+
+  const taxOnFirst = calculateYearlyTax(firstSalary);
+  const incomeTax = calculateYearlyTax(firstSalary + secondSalary) - taxOnFirst;
+  const employeeNI = calculateEmployeeNI(secondSalary);
+  const studentLoan = calculateLoans(secondSalary);
+  const kept = secondSalary - incomeTax - employeeNI - studentLoan;
+  const firstJobTakeHome =
+    firstSalary - taxOnFirst - calculateEmployeeNI(firstSalary) - calculateLoans(firstSalary);
+
+  // Tax code BR (SBR in Scotland) takes the basic rate, 20%, from all the second job's pay.
+  const takenByBasicCode = secondSalary * INCOME_TAX.basicRate;
+  return {
+    incomeTax, employeeNI, studentLoan, kept, firstJobTakeHome,
+    totalTakeHome: firstJobTakeHome + kept,
+    takenByBasicCode,
+    basicCodeDifference: takenByBasicCode - incomeTax, // above 0 means too much tax is taken
+  };
+}
+
+// ---------- Paying off a student loan ----------
+
+function getLoanInterestRate(loanPlan, income, thresholdGrowth) {
+  const terms = LOAN_TERMS[loanPlan];
+  if (!terms.highestInterestFrom) return terms.lowestInterest;
+  const lowerIncome = STUDENT_LOANS.thresholds[loanPlan] * thresholdGrowth;
+  const upperIncome = terms.highestInterestFrom * thresholdGrowth;
+  const shareOfRange = Math.min(Math.max((income - lowerIncome) / (upperIncome - lowerIncome), 0), 1);
+  return terms.lowestInterest + (terms.highestInterest - terms.lowestInterest) * shareOfRange;
+}
+
+// Goes month by month until the loan is paid off or written off. Pay and the repayment
+// threshold rise once a year, in April. Months are counted from 0 for January.
+export function calculateLoanPayoff({
+  loanPlan, balance, salary, payRisePercent, thresholdRisePercent, firstRepaymentYear, currentYear, currentMonth,
+}) {
+  const isPostgraduate = loanPlan === "postgraduate";
+  const startThreshold = isPostgraduate ? POSTGRADUATE_LOAN.threshold : STUDENT_LOANS.thresholds[loanPlan];
+  const repaymentRate = isPostgraduate ? POSTGRADUATE_LOAN.repaymentRate : STUDENT_LOANS.repaymentRate;
+  const writeOffYear = firstRepaymentYear + LOAN_TERMS[loanPlan].writeOffYears;
+  const april = 3;
+
+  let year = currentYear;
+  let month = currentMonth;
+  let amountOwed = balance;
+  let income = salary;
+  let thresholdGrowth = 1;
+  let totalRepaid = 0;
+
+  while (amountOwed > 0.005 && (year < writeOffYear || (year === writeOffYear && month < april))) {
+    const hasStartedRepaying = year > firstRepaymentYear || (year === firstRepaymentYear && month >= april);
+    amountOwed += (amountOwed * getLoanInterestRate(loanPlan, income, thresholdGrowth)) / 12;
+    if (hasStartedRepaying) {
+      const monthlyRepayment = (Math.max(income - startThreshold * thresholdGrowth, 0) * repaymentRate) / 12;
+      const repaid = Math.min(monthlyRepayment, amountOwed);
+      amountOwed -= repaid;
+      totalRepaid += repaid;
+    }
+    month += 1;
+    if (month === 12) {
+      month = 0;
+      year += 1;
+    }
+    if (month === april) {
+      income *= 1 + payRisePercent / 100;
+      thresholdGrowth *= 1 + thresholdRisePercent / 100;
+    }
+  }
+
+  const isPaidOff = amountOwed <= 0.005;
+  return {
+    monthlyRepayment: (Math.max(salary - startThreshold, 0) * repaymentRate) / 12,
+    isPaidOff, totalRepaid, writeOffYear,
+    amountWrittenOff: isPaidOff ? 0 : amountOwed,
+    endYear: year,
   };
 }

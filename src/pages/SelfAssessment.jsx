@@ -69,7 +69,7 @@ export default function SelfAssessment() {
         path="/self-assessment"
       />
       <style>{calculatorCss}</style>
-      <main style={styles.container}>
+      <main id="main" style={styles.container}>
         <header style={styles.header}>
           <div style={{ ...styles.badge, color: ACCENT, background: `${ACCENT}14` }}>DUE {yearDetails.january.toUpperCase()}</div>
           <h1 style={styles.title}>Self Assessment Calculator</h1>
@@ -116,6 +116,12 @@ export default function SelfAssessment() {
           {result.needsPaymentsOnAccount && (
             <p style={styles.notice}>
               <strong>This includes a payment towards next year.</strong> HMRC wants {formatPounds(result.paymentOnAccount)} in January and again in July towards next year. If you expect to earn less, you can ask HMRC to reduce these.
+            </p>
+          )}
+
+          {result.class4Saving >= 1 && (
+            <p style={styles.notice}>
+              <strong>You may be able to pay {formatPounds(result.class4Saving)} less.</strong> There's a yearly limit on National Insurance when you have a job and work for yourself. We show the full amount, because HMRC may charge it first. Ask HMRC about the "annual maximum" for Class 4.
             </p>
           )}
 

@@ -1,44 +1,68 @@
+import { styles } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
-import { CONTACT_EMAIL } from "../siteConfig";
+import { CONTACT_EMAIL, GA_MEASUREMENT_ID } from "../siteConfig";
+
+const openCookieChoices = () => window.dispatchEvent(new Event("open-cookie-choices"));
 
 export default function Privacy() {
   return (
     <div style={styles.page}>
       <PageMeta
-        title="Privacy and terms | UKTaxCalcs.co.uk"
-        description="How UKTaxCalcs.co.uk handles your data, and the terms for using our calculators."
+        title="Privacy and Cookies | UKTaxCalcs.co.uk"
+        description="What UKTaxCalcs.co.uk does and doesn't collect, how cookies and advertising work, and your rights over your data."
         path="/privacy"
       />
-      <style>{css}</style>
-      <main style={styles.container}>
-        <h1 style={styles.title}>Privacy and terms</h1>
+      <main id="main" style={styles.container}>
+        <header style={styles.header}>
+          <h1 style={styles.title}>Privacy and cookies</h1>
+          <p style={styles.subtitle}>Last updated December 2026.</p>
+        </header>
 
-        <h2 style={styles.heading}>The numbers you enter</h2>
-        <p style={styles.text}>The calculators run in your browser. The figures you type are not sent to us or saved.</p>
+        <section>
+          <h2 style={styles.infoHeading}>The numbers you enter</h2>
+          <p style={styles.infoText}>The calculators run in your browser. The figures you type aren't sent to us or saved.</p>
 
-        <h2 style={styles.heading}>Cookies and advertising</h2>
-        <p style={styles.text}>
-          We don't currently show adverts or set advertising cookies. If that changes, we will update this page and ask for your consent first.
-        </p>
+          <h2 style={styles.infoHeading}>Hosting</h2>
+          <p style={styles.infoText}>
+            Our hosting company, Vercel, receives basic technical details when you open a page, such as your IP address and browser type. It needs these to send you the page and keep the site secure. Our legal reason for this is our legitimate interest in running a safe, working website. Vercel may handle this data outside the UK. See <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a>.
+          </p>
 
-        <h2 style={styles.heading}>Hosting and fonts</h2>
-        <p style={styles.text}>
-          The site is hosted by Vercel or Cloudflare and loads fonts from Google. Both receive basic technical details, such as your IP address, when you open a page.
-        </p>
+          <h2 style={styles.infoHeading}>Analytics cookies</h2>
+          {GA_MEASUREMENT_ID ? (
+            <>
+              <p style={styles.infoText}>
+                If you agree, we use Google Analytics to count visits and see which calculators people use. It sets cookies whose names start with _ga, which can last up to two years. It doesn't receive the numbers you enter. If you say no, it doesn't load.
+              </p>
+              <p style={styles.infoText}>
+                We remember your choice in your browser. <button type="button" onClick={openCookieChoices} style={buttonStyle}>Change my choice</button>
+              </p>
+            </>
+          ) : (
+            <p style={styles.infoText}>We don't use analytics cookies. If that changes, we'll ask you first and update this page.</p>
+          )}
 
-        <h2 style={styles.heading}>Using the results</h2>
-        <p style={styles.text}>
-          Results are estimates based on published UK rates. They are not financial, tax or legal advice. Check important figures with HMRC or a
-          qualified adviser before relying on them.
-        </p>
+          <h2 style={styles.infoHeading}>Advertising</h2>
+          <p style={styles.infoText}>
+            We don't show adverts at the moment. We've applied to show Google adverts to help pay for the site. We'll ask for your cookie choices before any adverts start. If they do start:
+          </p>
+          <ul style={styles.list}>
+            <li>Google and other companies will use cookies to show adverts based on your visits to this site and others.</li>
+            <li>Google's advertising cookies let it and its partners choose adverts for you in this way.</li>
+            <li>You can turn off personalised adverts in <a href="https://adssettings.google.com">Google's Ads Settings</a>, or at <a href="https://www.aboutads.info">aboutads.info</a>.</li>
+            <li>You can read <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites like ours</a>.</li>
+          </ul>
 
-        {CONTACT_EMAIL && (
-          <>
-            <h2 style={styles.heading}>Contact</h2>
-            <p style={styles.text}>Questions about this page: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
-          </>
-        )}
+          <h2 style={styles.infoHeading}>If you email us</h2>
+          <p style={styles.infoText}>
+            We use your email address and message only to reply and to fix problems, because it's in both our interests to answer you. We delete emails when we no longer need them. Please don't send your National Insurance number or bank details.
+          </p>
+
+          <h2 style={styles.infoHeading}>Your rights</h2>
+          <p style={styles.infoText}>
+            You can ask for a copy of any personal data we hold about you, or ask us to correct or delete it, limit how we use it, or stop. Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. If you're not happy with our answer, you can complain to the <a href="https://ico.org.uk/make-a-complaint/">Information Commissioner's Office</a>.
+          </p>
+        </section>
 
         <PageLinks />
       </main>
@@ -46,15 +70,4 @@ export default function Privacy() {
   );
 }
 
-const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Karla:wght@400;500;600;700&display=swap');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-`;
-
-const styles = {
-  page: { minHeight: "100vh", background: "#faf8f5", fontFamily: "'Karla', sans-serif", padding: "40px 16px" },
-  container: { maxWidth: 600, margin: "0 auto" },
-  title: { fontFamily: "'Instrument Serif', serif", fontSize: 36, fontWeight: 400, color: "#1a1a1a", marginBottom: 20 },
-  heading: { fontSize: 18, color: "#1a1a1a", margin: "24px 0 6px" },
-  text: { fontSize: 16, color: "#555", lineHeight: 1.7 },
-};
+const buttonStyle = { background: "none", border: "none", padding: 0, font: "inherit", color: "#0b3b2e", textDecoration: "underline", cursor: "pointer" };

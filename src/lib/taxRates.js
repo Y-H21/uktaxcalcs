@@ -57,6 +57,11 @@ export const EMPLOYER_NI = {
   rate: 0.15,
 };
 
+// Paid by employers with a pay bill over £3 million, which includes most umbrella companies.
+// They take it, and employer NI, out of the contractor's assignment rate.
+// https://www.gov.uk/guidance/working-through-an-umbrella-company
+export const APPRENTICESHIP_LEVY_RATE = 0.005;
+
 // https://www.gov.uk/self-employed-national-insurance-rates
 // Compulsory Class 2 no longer exists, so only Class 4 is charged.
 export const CLASS_4_NI = {
@@ -84,6 +89,26 @@ export const STUDENT_LOANS = {
     plan4: 33795,
     plan5: 25000,
   },
+};
+
+// Interest rates and write-off times, checked December 2026. Interest usually changes each September.
+// https://www.gov.uk/repaying-your-student-loan/what-you-pay
+// https://www.gov.uk/repaying-your-student-loan/when-your-student-loan-gets-written-off-or-cancelled
+// Plan 2 interest rises with income, from lowestInterest at the repayment threshold to highestInterest.
+export const LOAN_TERMS = {
+  plan1: { lowestInterest: 0.041, highestInterest: 0.041, writeOffYears: 25 },
+  plan2: { lowestInterest: 0.041, highestInterest: 0.06, highestInterestFrom: 52885, writeOffYears: 30 },
+  plan4: { lowestInterest: 0.041, highestInterest: 0.041, writeOffYears: 30 },
+  plan5: { lowestInterest: 0.041, highestInterest: 0.041, writeOffYears: 40 },
+  postgraduate: { lowestInterest: 0.06, highestInterest: 0.06, writeOffYears: 30 },
+};
+
+// https://www.gov.uk/capital-gains-tax/rates
+export const CAPITAL_GAINS_TAX = {
+  allowance: 3000,
+  basicRate: 0.18,
+  higherRate: 0.24,
+  propertyReportingDays: 60,
 };
 
 // Master's and doctoral loans in England and Wales. Repaid on top of any other student loan.

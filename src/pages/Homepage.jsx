@@ -29,12 +29,12 @@ export default function Homepage() {
       {/* HERO */}
       <section style={S.hero}>
         <div>
-          <p style={S.heroEyebrow}>Free UK tax & property calculators</p>
+          <p style={S.heroEyebrow}>Know your numbers before you commit</p>
         </div>
         <div>
           <h1 style={S.heroTitle}>
-            Know your numbers<br />
-            <span style={S.heroAccent}>before you commit.</span>
+            Free UK tax<br />
+            <span style={S.heroAccent}>and property calculators</span>
           </h1>
         </div>
         <div>

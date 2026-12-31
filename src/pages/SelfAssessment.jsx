@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   calculatorCss, formatPounds, MoneyInput, readAmount, ResultRow, styles, ToggleGroup, YES_NO,
 } from "../components/CalculatorParts";
@@ -150,7 +151,7 @@ export default function SelfAssessment() {
           <h2 style={styles.infoTitle}>Self Assessment explained</h2>
           <h3 style={styles.infoHeading}>Key dates for 2025/26</h3>
           <p style={styles.infoText}>
-            File online and pay what you owe by 11:59pm on 31 January 2027. If you make payments on account, the second one is due by 31 July 2027.
+            File online and pay what you owe by 11:59pm on 31 January 2027. If you make payments on account, the second one is due by 31 July 2027. If you're going to be late, see <Link to="/late-tax-return-penalty">what the penalties and interest come to</Link>.
           </p>
           <h3 style={styles.infoHeading}>What payments on account are</h3>
           <p style={styles.infoText}>

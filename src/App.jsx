@@ -10,6 +10,8 @@ import Mortgage from "./pages/Mortgage";
 import Contractor from "./pages/Contractor";
 import RentalYield from "./pages/RentalYield";
 import SideHustleTax from "./pages/SideHustleTax";
+import TradingAllowance from "./pages/TradingAllowance";
+import LatePenalty from "./pages/LatePenalty";
 import MakingTaxDigital from "./pages/MakingTaxDigital";
 import LandlordRegister from "./pages/LandlordRegister";
 import LandlordTax from "./pages/LandlordTax";
@@ -37,6 +39,8 @@ export default function App() {
         <Route path="/contractor" element={<Contractor />} />
         <Route path="/rental-yield" element={<RentalYield />} />
         <Route path="/side-hustle-tax" element={<SideHustleTax />} />
+        <Route path="/trading-allowance-2027" element={<TradingAllowance />} />
+        <Route path="/late-tax-return-penalty" element={<LatePenalty />} />
         <Route path="/making-tax-digital" element={<MakingTaxDigital />} />
         <Route path="/landlord-register" element={<LandlordRegister />} />
         <Route path="/landlord-tax-2027" element={<LandlordTax />} />

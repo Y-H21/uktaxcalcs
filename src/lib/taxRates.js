@@ -233,3 +233,20 @@ export const PROPERTY_TAX_2027 = {
   announced: { basicRate: 0.24, higherRate: 0.44, additionalRate: 0.49 },
   enacted: { basicRate: 0.22, higherRate: 0.42, additionalRate: 0.47 },
 };
+
+// Interest you can earn before tax. The same in 2026/27 and 2027/28.
+// https://www.gov.uk/apply-tax-free-interest-on-savings
+// https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances
+export const SAVINGS_ALLOWANCES = {
+  startingRateLimit: 5000,
+  basicRateAllowance: 1000,
+  higherRateAllowance: 500,
+};
+
+// Tax on savings interest from 6 April 2027, across the whole UK, Scotland included.
+// "enacted" is the law today (section 5 of the Finance Act 2026). "announced" is Budget 2026 and needs Finance Bill 2026-27 to pass:
+// https://www.gov.uk/government/publications/income-tax-changes-to-tax-rates-for-property-and-savings-income/income-tax-changes-to-tax-rates-for-property-and-savings-income
+export const SAVINGS_TAX_2027 = {
+  announced: { basicRate: 0.24, higherRate: 0.44, additionalRate: 0.49 },
+  enacted: { basicRate: 0.22, higherRate: 0.42, additionalRate: 0.47 },
+};

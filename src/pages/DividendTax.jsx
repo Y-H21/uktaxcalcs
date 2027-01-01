@@ -97,7 +97,7 @@ export default function DividendTax() {
           </p>
           <h3 style={styles.infoHeading}>What this leaves out</h3>
           <p style={styles.infoText}>
-            Savings interest, pension payments, Gift Aid and student loans. If you live in Scotland, the dividend rates are the same, but the tax on your other income is different, so the "extra tax" line won't be exact.
+            <a href="/savings-tax-2027">Savings interest</a>, pension payments, Gift Aid and student loans. If you live in Scotland, the dividend rates are the same, but the tax on your other income is different, so the "extra tax" line won't be exact.
           </p>
         </section>
 

@@ -17,6 +17,7 @@ import LandlordRegister from "./pages/LandlordRegister";
 import LandlordTax from "./pages/LandlordTax";
 import SecondJobTax from "./pages/SecondJobTax";
 import StudentLoan from "./pages/StudentLoan";
+import SavingsTax from "./pages/SavingsTax";
 import DividendTax from "./pages/DividendTax";
 import CapitalGainsTax from "./pages/CapitalGainsTax";
 import About from "./pages/About";
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="/landlord-tax-2027" element={<LandlordTax />} />
         <Route path="/second-job-tax" element={<SecondJobTax />} />
         <Route path="/student-loan" element={<StudentLoan />} />
+        <Route path="/savings-tax-2027" element={<SavingsTax />} />
         <Route path="/dividend-tax" element={<DividendTax />} />
         <Route path="/capital-gains-tax" element={<CapitalGainsTax />} />
         <Route path="/about" element={<About />} />

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { formatPounds, MoneyInput, readAmount, ResultRow, styles, ToggleGroup } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { calculateCapitalGainsTax } from "../lib/taxCalculations";
 import { CAPITAL_GAINS_TAX, TAX_YEAR } from "../lib/taxRates";
 
@@ -70,12 +71,12 @@ export default function CapitalGainsTax() {
           </div>
 
           {hasTax && isProperty && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>You have {CAPITAL_GAINS_TAX.propertyReportingDays} days from completion to report and pay.</strong> You can be charged interest and a penalty if you're late. <a href="https://www.gov.uk/report-and-pay-your-capital-gains-tax/if-you-sold-a-property-in-the-uk-on-or-after-6-april-2020">Report it on GOV.UK</a>.
             </p>
           )}
           {hasTax && !isProperty && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>Report this gain and pay by 31 January 2028.</strong> That's the deadline for sales between 6 April 2026 and 5 April 2027. <a href="https://www.gov.uk/report-and-pay-your-capital-gains-tax">See how on GOV.UK</a>.
             </p>
           )}
@@ -92,6 +93,8 @@ export default function CapitalGainsTax() {
             {result.atHigherRate > 0 && <ResultRow label={`Taxed at 24%: ${formatPounds(result.atHigherRate)}`} amount={result.atHigherRate * CAPITAL_GAINS_TAX.higherRate} />}
             <ResultRow label="Tax to pay" amount={result.tax} isTotal />
           </div>
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

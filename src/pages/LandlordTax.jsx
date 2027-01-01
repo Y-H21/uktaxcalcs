@@ -5,6 +5,7 @@ import {
 } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { calculateLandlordTaxRise } from "../lib/taxCalculations";
 
 const ACCENT = "#166534";
@@ -59,7 +60,7 @@ export default function LandlordTax() {
           <div style={styles.headline} aria-live="polite">
             <div style={styles.headlineLabel}>Extra tax from April 2027</div>
             <div style={styles.headlineValue}>{formatPounds(show(result.extraTax))}</div>
-            <div style={styles.headlineLabel}>{period}</div>
+            <div data-save="skip" style={styles.headlineLabel}>{period}</div>
             <div style={styles.headlineSplit}>
               <div>
                 <div style={styles.headlineLabel}>Tax on rent now</div>
@@ -72,7 +73,7 @@ export default function LandlordTax() {
             </div>
           </div>
 
-          <p style={styles.notice}>
+          <p data-save="note" style={styles.notice}>
             {rateChoice === "announced"
               ? "These are the rates announced in the October 2026 Budget. Parliament still has to approve them, so they could change."
               : "These rates are already law. The October 2026 Budget plans to raise them again, to 24%, 44% and 49%, before they start."}
@@ -88,6 +89,8 @@ export default function LandlordTax() {
             <ResultRow label="What you keep" amount={show(result.keptFrom2027)} isTotal />
             <ResultRow label="What you keep now" amount={show(result.keptNow)} />
           </div>
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

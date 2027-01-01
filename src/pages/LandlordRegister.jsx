@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { calculatorCss, DateInput, formatPounds, SelectInput, styles } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { calculateRegisterFee, daysBetween } from "../lib/taxCalculations";
 import { LANDLORD_REGISTER } from "../lib/taxRates";
 
@@ -88,11 +89,11 @@ export default function LandlordRegister() {
           </div>
 
           {isAfterDeadline && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>That's after your deadline.</strong> You could be fined up to £7,000 for not registering in time.
             </p>
           )}
-          {!hasValidDate && <p style={styles.notice}>Pick a date from 15 December 2026, when the register opened.</p>}
+          {!hasValidDate && <p data-save="note" style={styles.notice}>Pick a date from 15 December 2026, when the register opened.</p>}
 
           {fee && (
             <div style={styles.breakdown}>
@@ -105,6 +106,8 @@ export default function LandlordRegister() {
               <Row label={`Then from ${formatDate(fee.renewalDate)}`} value={`${formatPounds(fee.yearlyPayment)} a year`} />
             </div>
           )}
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

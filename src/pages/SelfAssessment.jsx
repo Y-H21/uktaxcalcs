@@ -5,6 +5,7 @@ import {
 } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { calculateSelfAssessment } from "../lib/taxCalculations";
 import { SELF_ASSESSMENT_YEARS } from "../lib/taxRates";
 
@@ -115,13 +116,13 @@ export default function SelfAssessment() {
           </div>
 
           {result.needsPaymentsOnAccount && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>This includes a payment towards next year.</strong> HMRC wants {formatPounds(result.paymentOnAccount)} in January and again in July towards next year. If you expect to earn less, you can ask HMRC to reduce these.
             </p>
           )}
 
           {result.class4Saving >= 1 && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>You may be able to pay {formatPounds(result.class4Saving)} less.</strong> There's a yearly limit on National Insurance when you have a job and work for yourself. We show the full amount, because HMRC may charge it first. Ask HMRC about the "annual maximum" for Class 4.
             </p>
           )}
@@ -145,6 +146,8 @@ export default function SelfAssessment() {
             {result.needsPaymentsOnAccount && <ResultRow label="First payment on account for next year" amount={result.paymentOnAccount} />}
             <ResultRow label={isRefund ? "Possible refund" : "Total in January"} amount={result.dueInJanuary} isTotal />
           </div>
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

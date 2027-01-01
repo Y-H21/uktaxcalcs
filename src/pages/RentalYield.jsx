@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { handleAmountChange, keepNumber, readAmount } from "../lib/amounts";
 
 const fmt = (amount) => (Math.round(amount) < 0 ? "-£" : "£") + Math.round(Math.abs(amount)).toLocaleString("en-GB");
@@ -129,7 +130,7 @@ export default function RentalYieldCalc() {
           </div>
 
           <div style={S.breakdown}>
-            <div style={S.bTitle}>Annual Breakdown</div>
+            <div data-save="title" style={S.bTitle}>Annual Breakdown</div>
             <div style={S.bRow}><span>Gross Rent</span><span style={{ fontWeight: 700 }}>{fmt(annualRent)}</span></div>
             <div style={S.bRow}><span>Void Adjustment ({vd}%)</span><span style={{ color: "#dc2626" }}>-{fmt(annualRent - effectiveRent)}</span></div>
             <div style={S.bRow}><span>Management ({mg}%)</span><span style={{ color: "#dc2626" }}>-{fmt(mgmtCost)}</span></div>
@@ -142,9 +143,11 @@ export default function RentalYieldCalc() {
             </div>
           </div>
 
-          {netYield >= 5 && <div style={S.good}>Higher yield, before tax, buying costs and unexpected repairs.</div>}
-          {netYield >= 3 && netYield < 5 && <div style={S.ok}>Moderate yield — typical for many UK cities. Cashflow may be tight.</div>}
-          {netYield < 3 && netYield > 0 && <div style={S.warn}>Low yield — consider whether capital appreciation makes up for weak cashflow.</div>}
+          {netYield >= 5 && <div data-save="note" style={S.good}>Higher yield, before tax, buying costs and unexpected repairs.</div>}
+          {netYield >= 3 && netYield < 5 && <div data-save="note" style={S.ok}>Moderate yield — typical for many UK cities. Cashflow may be tight.</div>}
+          {netYield < 3 && netYield > 0 && <div data-save="note" style={S.warn}>Low yield — consider whether capital appreciation makes up for weak cashflow.</div>}
+
+          <SaveResults />
         </div>
 
         <div style={S.info}>

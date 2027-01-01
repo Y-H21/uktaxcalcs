@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { handleAmountChange, readAmount } from "../lib/amounts";
 import { calculateMortgage } from "../lib/taxCalculations";
 
@@ -172,10 +173,12 @@ export default function MortgageCalc() {
           </div>
 
           {affordCheck > 35 && (
-            <div style={S.warning}>
+            <div data-save="note" style={S.warning}>
               Your monthly payments would exceed 35% of gross income. Most lenders prefer this to be below 28-35%. Consider a longer term or larger deposit.
             </div>
           )}
+
+          <SaveResults />
         </div>
 
         <div style={S.info}>

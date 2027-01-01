@@ -21,7 +21,7 @@ export default function Privacy() {
 
         <section>
           <h2 style={styles.infoHeading}>The numbers you enter</h2>
-          <p style={styles.infoText}>The calculators run in your browser. The figures you type aren't sent to us or saved.</p>
+          <p style={styles.infoText}>The calculators run in your browser. The figures you type aren't sent to us or saved. If you download your results, the file is made in your browser and only saved on your device.</p>
 
           <h2 style={styles.infoHeading}>Hosting</h2>
           <p style={styles.infoText}>
@@ -32,7 +32,7 @@ export default function Privacy() {
           {GA_MEASUREMENT_ID ? (
             <>
               <p style={styles.infoText}>
-                If you agree, we use Google Analytics to count visits and see which calculators and links people use. It sets cookies whose names start with _ga, which can last up to two years. It doesn't receive the numbers you enter. If you say no, it doesn't load. Our legal reason for using it is your consent. Google may handle this data outside the UK. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>.
+                If you agree, we use Google Analytics to count visits and see which calculators, links and download buttons people use. It sets cookies whose names start with _ga, which can last up to two years. It doesn't receive the numbers you enter. If you say no, it doesn't load. Our legal reason for using it is your consent. Google may handle this data outside the UK. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>.
               </p>
               <p style={styles.infoText}>
                 We remember your choice in your browser. <button type="button" onClick={openCookieChoices} style={buttonStyle}>Change my choice</button>

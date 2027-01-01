@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { handleAmountChange, readAmount } from "../lib/amounts";
 import { calculateSideHustleTax } from "../lib/taxCalculations";
 import { TAX_YEAR } from "../lib/taxRates";
@@ -95,31 +96,31 @@ export default function SideHustleTaxCalc() {
           </div>
 
           {r.usesTradingAllowance && side > 0 && (
-            <div style={S.tip}>
+            <div data-save="note" style={S.tip}>
               Using the £1,000 trading allowance instead of expenses (better for you in this case).
             </div>
           )}
 
           {r.class4Saving >= 1 && (
-            <div style={S.tip}>
+            <div data-save="note" style={S.tip}>
               <strong>You may be able to pay {fmt(r.class4Saving)} less a year.</strong> There's a yearly limit on National Insurance when you have a job and work for yourself. We show the full amount, because HMRC may charge it first. Ask HMRC about the "annual maximum" for Class 4.
             </div>
           )}
 
           {r.needsTaxReturn && (
-            <div style={S.warn}>
+            <div data-save="note" style={S.warn}>
               You need to file a Self Assessment tax return. Side income exceeds the £1,000 trading allowance.
             </div>
           )}
 
           {!r.needsTaxReturn && side > 0 && (
-            <div style={S.good}>
+            <div data-save="note" style={S.good}>
               Your side income is within the £1,000 trading allowance, so you usually don't need a tax return for it.
             </div>
           )}
 
           <div style={S.breakdown}>
-            <div style={S.bTitle}>How It Breaks Down</div>
+            <div data-save="title" style={S.bTitle}>How It Breaks Down</div>
             <div style={S.bRow}><span>Side Hustle Gross Income</span><span style={{ fontWeight: 700 }}>{show(r.sideIncome)}</span></div>
             <div style={S.bRow}><span>{r.usesTradingAllowance ? "Trading Allowance" : "Expenses"}</span><span>-{show(r.deduction)}</span></div>
             <div style={S.bRow}><span>Taxable Profit</span><span style={{ fontWeight: 700 }}>{show(r.taxableProfit)}</span></div>
@@ -134,9 +135,11 @@ export default function SideHustleTaxCalc() {
             </div>
           </div>
 
-          <div style={S.effRate}>
+          <div data-save="note" style={S.effRate}>
             Effective tax rate on side income: {r.effectiveRate.toFixed(1)}%
           </div>
+
+          <SaveResults />
         </div>
 
         <div style={S.info}>

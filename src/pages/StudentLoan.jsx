@@ -4,6 +4,7 @@ import {
 } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { calculateLoanPayoff } from "../lib/taxCalculations";
 import { LOAN_TERMS, POSTGRADUATE_LOAN, STUDENT_LOANS, TAX_YEAR } from "../lib/taxRates";
 
@@ -113,7 +114,7 @@ export default function StudentLoan() {
           </div>
 
           {hasBalance && !result.isPaidOff && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>On these figures, you won't clear the loan.</strong> About {formatPounds(result.amountWrittenOff)} would be written off in April {result.writeOffYear}, and you'd have nothing left to pay. Paying extra now may not save you money, so think carefully first. You can't get extra payments back.
             </p>
           )}
@@ -124,6 +125,8 @@ export default function StudentLoan() {
             <ResultRow label="You repay on pay over" amount={threshold} />
             <ResultRow label={`Repaid a year, at ${loanPlan === "postgraduate" ? 6 : 9}%`} amount={result.monthlyRepayment * 12} isTotal />
           </div>
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

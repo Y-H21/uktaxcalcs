@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { calculatorCss, DateInput, formatPounds, MoneyInput, readAmount, ResultRow, styles } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { calculateLatePenalties } from "../lib/taxCalculations";
 import { LATE_TAX_RETURN, RATES_CHECKED_ON } from "../lib/taxRates";
 
@@ -80,9 +81,11 @@ export default function LatePenalty() {
               </div>
             </>
           )}
-          <p style={styles.notice}>
+          <p data-save="note" style={styles.notice}>
             <strong>Can't pay it all?</strong> Send your return anyway, as the two sets of penalties are separate. Then ask HMRC about <a href="https://www.gov.uk/difficulties-paying-hmrc">paying in instalments</a>.
           </p>
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

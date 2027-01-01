@@ -16,7 +16,7 @@ export default function Privacy() {
       <main id="main" style={styles.container}>
         <header style={styles.header}>
           <h1 style={styles.title}>Privacy and cookies</h1>
-          <p style={styles.subtitle}>Last updated December 2026.</p>
+          <p style={styles.subtitle}>Last updated January 2027.</p>
         </header>
 
         <section>
@@ -41,6 +41,14 @@ export default function Privacy() {
           ) : (
             <p style={styles.infoText}>We don't use analytics cookies. If that changes, we'll ask you first and update this page.</p>
           )}
+
+          <h2 style={styles.infoHeading}>Visitor counts without cookies</h2>
+          <p style={styles.infoText}>
+            We also use Cloudflare Web Analytics to see how many people visit, which pages they open, which site they came from and how fast pages load. It runs whatever you choose in our cookie message. Cloudflare says it doesn't use cookies, doesn't store anything on your device, doesn't build a profile of you, and discards your IP address without storing it. It doesn't receive the numbers you enter.
+          </p>
+          <p style={styles.infoText}>
+            Our legal reason is our legitimate interest in knowing which pages are useful and working properly. You can object by emailing us, and a content blocker in your browser will stop it. See <a href="https://www.cloudflare.com/web-analytics/">how Cloudflare describes it</a>.
+          </p>
 
           <h2 style={styles.infoHeading}>Advertising</h2>
           <p style={styles.infoText}>

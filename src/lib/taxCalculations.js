@@ -15,6 +15,8 @@ import {
   PAYMENTS_ON_ACCOUNT,
   POSTGRADUATE_LOAN,
   PROPERTY_TAX_2027,
+  SAVINGS_ALLOWANCES,
+  SAVINGS_TAX_2027,
   SCOTTISH_INCOME_TAX_BANDS,
   SELF_ASSESSMENT_YEARS,
   STAMP_DUTY,
@@ -573,6 +575,48 @@ export function calculateLandlordTaxRise({ otherIncome, rentReceived, rentalCost
     keptNow: cashBeforeTax - now.tax,
     keptFrom2027: cashBeforeTax - from2027.tax,
   };
+}
+
+// ---------- Savings interest ----------
+
+// Interest sits on top of other income. The tax-free parts still use up the tax bands.
+export function calculateSavingsTax(otherIncome, interest, rates = INCOME_TAX) {
+  const personalAllowance = getPersonalAllowance(otherIncome + interest);
+  const taxableOther = Math.max(otherIncome - personalAllowance, 0);
+  const coveredByPersonalAllowance = Math.min(Math.max(personalAllowance - otherIncome, 0), interest);
+  const taxableInterest = interest - coveredByPersonalAllowance;
+  const taxableTotal = taxableOther + taxableInterest;
+
+  const startingRateLeft = Math.max(SAVINGS_ALLOWANCES.startingRateLimit - taxableOther, 0);
+  const coveredByStartingRate = Math.min(startingRateLeft, taxableInterest);
+
+  let savingsAllowance = SAVINGS_ALLOWANCES.basicRateAllowance;
+  if (taxableTotal > INCOME_TAX.basicBandWidth) savingsAllowance = SAVINGS_ALLOWANCES.higherRateAllowance;
+  if (taxableTotal > INCOME_TAX.higherBandLimit) savingsAllowance = 0;
+  const coveredBySavingsAllowance = Math.min(savingsAllowance, taxableInterest - coveredByStartingRate);
+
+  const taxedFrom = taxableOther + coveredByStartingRate + coveredBySavingsAllowance;
+  const amountBetween = (bandStart, bandEnd) =>
+    Math.max(Math.min(taxableTotal, bandEnd) - Math.max(taxedFrom, bandStart), 0);
+  const taxOnInterest =
+    amountBetween(0, INCOME_TAX.basicBandWidth) * rates.basicRate +
+    amountBetween(INCOME_TAX.basicBandWidth, INCOME_TAX.higherBandLimit) * rates.higherRate +
+    amountBetween(INCOME_TAX.higherBandLimit, Infinity) * rates.additionalRate;
+
+  // Interest that takes income over £100,000 also shrinks the tax-free allowance on other income.
+  const extraTaxOnOtherIncome = calculateTaxOnTaxableIncome(taxableOther) - calculateIncomeTax(otherIncome);
+  return {
+    savingsAllowance, coveredByPersonalAllowance, coveredByStartingRate, coveredBySavingsAllowance,
+    taxedInterest: taxableTotal - taxedFrom,
+    taxOnInterest, extraTaxOnOtherIncome,
+    tax: taxOnInterest + extraTaxOnOtherIncome,
+  };
+}
+
+export function compareSavingsTax({ otherIncome, interest, rateChoice }) {
+  const now = calculateSavingsTax(otherIncome, interest);
+  const from2027 = calculateSavingsTax(otherIncome, interest, SAVINGS_TAX_2027[rateChoice]);
+  return { now, from2027, extraTax: from2027.tax - now.tax };
 }
 
 // ---------- Dividend tax ----------

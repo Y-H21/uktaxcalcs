@@ -5,7 +5,7 @@
 export const CATEGORIES = [
   { id: "self-employed", title: "Self-employed and side income" },
   { id: "pay", title: "Your pay" },
-  { id: "investments", title: "Dividends and gains" },
+  { id: "investments", title: "Savings and investments" },
   { id: "property", title: "Homes and landlords" },
 ];
 
@@ -65,10 +65,16 @@ export const CALCULATORS = [
     related: ["/income-tax", "/second-job-tax", "/side-hustle-tax"],
   },
   {
+    path: "/savings-tax-2027", category: "investments", linkLabel: "Savings tax 2027",
+    title: "Savings Interest Tax Calculator", icon: "💰", tag: "From April 2027", color: "#0f766e",
+    description: "See the tax on your savings interest now, and how much more you'd pay from April 2027.",
+    related: ["/dividend-tax", "/income-tax", "/landlord-tax-2027"],
+  },
+  {
     path: "/dividend-tax", category: "investments", linkLabel: "Dividend tax",
     title: "Dividend Tax Calculator", icon: "🪙", tag: "Higher rates", color: "#3f6212",
     description: "Work out the tax on dividends from shares or your own company, on top of your salary.",
-    related: ["/contractor", "/self-assessment", "/capital-gains-tax"],
+    related: ["/savings-tax-2027", "/contractor", "/capital-gains-tax"],
   },
   {
     path: "/capital-gains-tax", category: "investments", linkLabel: "Capital gains tax",

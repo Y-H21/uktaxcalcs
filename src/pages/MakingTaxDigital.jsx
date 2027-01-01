@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { calculatorCss, formatPounds, MoneyInput, readAmount, ResultRow, styles } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { checkMakingTaxDigital } from "../lib/taxCalculations";
 
 const ACCENT = "#be185d";
@@ -42,13 +43,13 @@ export default function MakingTaxDigital() {
           </div>
 
           {result.mustJoinIn2027 && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>Your first update is due by {result.stage.firstUpdate}.</strong> You'll need to keep digital records from 6 April 2027 and sign up before then.
               {result.mayAlreadyBeIn && " If your 2024/25 income was over £50,000 too, you should already be using it, as your start date was 6 April 2026."}
             </p>
           )}
           {result.stage && !result.mustJoinIn2027 && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               You're under the £30,000 limit for April 2027. The limit drops to £20,000 on 6 April 2028, based on your 2026/27 income, so you'd join then if you earn about the same.
             </p>
           )}
@@ -60,6 +61,8 @@ export default function MakingTaxDigital() {
             <ResultRow label="Your qualifying income" amount={result.qualifyingIncome} isTotal />
             <ResultRow label="Limit for April 2027 (you must be over it)" amount={30000} />
           </div>
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

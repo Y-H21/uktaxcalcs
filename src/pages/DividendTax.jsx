@@ -2,6 +2,7 @@ import { useState } from "react";
 import { MoneyInput, formatPounds, readAmount, ResultRow, styles, ToggleGroup } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { calculateDividendTax } from "../lib/taxCalculations";
 
 const ACCENT = "#3f6212";
@@ -66,15 +67,17 @@ export default function DividendTax() {
           </div>
 
           {result.extraTaxOnOtherIncome >= 0.5 && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               Your dividends take your income over £100,000. That shrinks your tax-free personal allowance, so you pay more on your other income too.
             </p>
           )}
           {taxedAmount > 0 && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>You need to tell HMRC about these dividends.</strong> They're more than your tax-free allowances. See <a href="https://www.gov.uk/tax-on-dividends">how to report them on GOV.UK</a>.
             </p>
           )}
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

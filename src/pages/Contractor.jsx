@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { handleAmountChange, keepNumber, readAmount } from "../lib/amounts";
 import { calculateContractorPay } from "../lib/taxCalculations";
 import { TAX_YEAR } from "../lib/taxRates";
@@ -128,16 +129,16 @@ export default function ContractorCalc() {
           </div>
 
           <div style={S.bigResult} aria-live="polite">
-            <div style={S.bigLabel}>Your Take-Home Pay</div>
+            <div data-save="skip" style={S.bigLabel}>Your Take-Home Pay</div>
             <div style={S.bigRow}>
               <div>
-                <div style={S.bigVal}>{fmt(result.netMonthly)}</div>
-                <div style={S.bigSub}>per month</div>
+                <div data-save-label="Take-home pay per month" style={S.bigVal}>{fmt(result.netMonthly)}</div>
+                <div data-save="skip" style={S.bigSub}>per month</div>
               </div>
               <div style={S.bigDivider} />
               <div>
-                <div style={S.bigVal}>{fmt(result.netAnnual)}</div>
-                <div style={S.bigSub}>per year</div>
+                <div data-save-label="Take-home pay per year" style={S.bigVal}>{fmt(result.netAnnual)}</div>
+                <div data-save="skip" style={S.bigSub}>per year</div>
               </div>
             </div>
           </div>
@@ -171,9 +172,11 @@ export default function ContractorCalc() {
             </div>
           </div>
 
-          <div style={S.effRate}>
+          <div data-save="note" style={S.effRate}>
             Tax and NI as a share of income: {result.grossAnnual > 0 ? (((result.totalDeductions - result.umbrellaFee - result.studentLoan - result.postgraduateLoan) / result.grossAnnual) * 100).toFixed(1) : "0"}%
           </div>
+
+          <SaveResults />
         </div>
 
         <div style={S.info}>

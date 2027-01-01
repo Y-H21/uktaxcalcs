@@ -4,6 +4,7 @@ import {
 } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { calculateTakeHomePay } from "../lib/taxCalculations";
 import { TAX_YEAR } from "../lib/taxRates";
 
@@ -122,7 +123,7 @@ export default function IncomeTax() {
           </div>
 
           {hasBonus && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>You keep about {formatPounds(result.bonusKept)} of your {formatPounds(result.bonus)} bonus.</strong> The rest goes on tax, National Insurance{bonusPension === "yes" ? ", pension" : ""} and any loans.
             </p>
           )}
@@ -136,10 +137,12 @@ export default function IncomeTax() {
           )}
 
           {result.personalAllowance < 12570 && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               You earn over £100,000, so your tax-free allowance drops to {formatPounds(result.personalAllowance)}. Paying more into a pension can win some of it back.
             </p>
           )}
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

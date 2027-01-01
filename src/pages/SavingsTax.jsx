@@ -5,6 +5,7 @@ import {
 } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { compareSavingsTax } from "../lib/taxCalculations";
 
 const ACCENT = "#0f766e";
@@ -74,16 +75,16 @@ export default function SavingsTax() {
             </div>
           </div>
 
-          <p style={styles.notice}>
+          <p data-save="note" style={styles.notice}>
             {rateChoice === "announced"
               ? "These are the rates announced in the October 2026 Budget. Parliament still has to approve them, so they could change."
               : "These rates are already law. The October 2026 Budget plans to raise them again, to 24%, 44% and 49%, before they start."}
           </p>
           {interest > 0 && now.tax === 0 && (
-            <p style={styles.notice}>All your interest is covered by your tax-free allowances, so the rise doesn't affect you.</p>
+            <p data-save="note" style={styles.notice}>All your interest is covered by your tax-free allowances, so the rise doesn't affect you.</p>
           )}
           {interest > 10000 && (
-            <p style={styles.notice}>You earn more than £10,000 in interest, so you need to report it on a Self Assessment tax return.</p>
+            <p data-save="note" style={styles.notice}>You earn more than £10,000 in interest, so you need to report it on a Self Assessment tax return.</p>
           )}
 
           <div style={styles.breakdown}>
@@ -100,6 +101,8 @@ export default function SavingsTax() {
           {now.extraTaxOnOtherIncome > 0 && (
             <p style={styles.hint}>Your interest takes your income over £100,000, which reduces the tax-free amount on your other income.</p>
           )}
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

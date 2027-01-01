@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { handleAmountChange, readAmount } from "../lib/amounts";
 import { calculateStampDuty, getStampDutyBands } from "../lib/taxCalculations";
 import { RATES_CHECKED_ON, STAMP_DUTY, TAX_YEAR } from "../lib/taxRates";
@@ -79,7 +80,7 @@ export default function StampDutyCalc() {
           </div>
 
           {type === "ftb" && parsed > STAMP_DUTY.firstTimeBuyerMaxPrice && (
-            <div style={S.warning}>
+            <div data-save="note" style={S.warning}>
               First-time buyer relief only applies to properties up to £500,000. Standard rates shown instead.
             </div>
           )}
@@ -96,12 +97,12 @@ export default function StampDutyCalc() {
 
           {breakdown.length > 0 && (
             <div style={S.breakdownSection}>
-              <div style={S.breakdownTitle}>Tax Breakdown</div>
+              <div data-save="title" style={S.breakdownTitle}>Tax Breakdown</div>
               <div style={S.breakdownHeader}>
                 <span>Band</span><span>Rate</span><span>Taxable</span><span>Tax</span>
               </div>
               {breakdown.map((b, i) => (
-                <div key={i} style={S.breakdownRow}>
+                <div key={i} data-save-label={`${b.range} at ${b.rate}`} style={S.breakdownRow}>
                   <span style={S.breakdownCell}>{b.range}</span>
                   <span style={S.breakdownCell}>{b.rate}</span>
                   <span style={S.breakdownCell}>{b.taxable}</span>
@@ -110,6 +111,8 @@ export default function StampDutyCalc() {
               ))}
             </div>
           )}
+
+          <SaveResults />
         </div>
 
         <div style={S.infoSection}>

@@ -34,9 +34,11 @@ flowchart LR
 
 **New calculator.** Add the formula to `taxCalculations.js` with tests, the page to `src/pages`, an entry in `src/lib/sitePages.js`, a route in `App.jsx` and a line in `public/sitemap.xml`. A test fails if any of these is missing.
 
+**PDF and Excel downloads.** Put `<SaveResults />` last inside the calculator's white card. It copies what's on screen, using the rules at the top of `src/lib/readResults.js`.
+
 **New affiliate partner.** Fill in `url` and set `approved: true` in `src/lib/partners.js`. Links are labelled as ads automatically. Also update "How the site is paid for" on the About page.
 
-**Google Analytics.** Put the measurement ID in `src/siteConfig.js`. Visitors are asked before it loads. Events: `page_view`, `calculator_used`, `affiliate_click` and `outbound_click`. Amounts people type are never sent.
+**Google Analytics.** Put the measurement ID in `src/siteConfig.js`. Visitors are asked before it loads. Events: `page_view`, `calculator_used`, `results_saved`, `affiliate_click` and `outbound_click`. Amounts people type are never sent.
 
 **AdSense.** Don't remove the `google-adsense-account` tag in `index.html` or `public/ads.txt`. Before adding ads, set up Google's consent message and replace our own cookie banner with it, so visitors aren't asked twice. Update the Privacy and About pages on the same day.
 

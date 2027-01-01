@@ -4,6 +4,7 @@ import {
 } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { calculateSecondJob } from "../lib/taxCalculations";
 import { TAX_YEAR } from "../lib/taxRates";
 
@@ -81,13 +82,15 @@ export default function SecondJobTax() {
           </div>
 
           {readAmount(secondSalary) > 0 && (
-            <p style={styles.notice}>
+            <p data-save="note" style={styles.notice}>
               <strong>If your second job uses tax code {basicCode}:</strong>{" "}
               {difference === 0 && "it takes about the right amount of tax."}
               {difference > 0 && `it takes about ${formatPounds(difference)} too much tax a year. You can ask HMRC to split your tax-free allowance between your jobs, or claim it back.`}
               {difference < 0 && `it takes about ${formatPounds(-difference)} too little tax a year. HMRC will ask for the rest later, so put it aside or ask them to change your code.`}
             </p>
           )}
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

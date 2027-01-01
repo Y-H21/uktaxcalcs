@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { calculatorCss, formatPounds, MoneyInput, readAmount, ResultRow, styles, ToggleGroup } from "../components/CalculatorParts";
 import PageLinks from "../components/PageLinks";
 import PageMeta from "../components/PageMeta";
+import SaveResults from "../components/SaveResults";
 import { compareTradingAllowances } from "../lib/taxCalculations";
 import { RATES_CHECKED_ON, TAX_YEAR } from "../lib/taxRates";
 
@@ -69,12 +70,12 @@ export default function TradingAllowance() {
             </div>
           </div>
 
-          <p style={styles.notice}>
+          <p data-save="note" style={styles.notice}>
             <strong>This isn't law yet.</strong> It was announced in the October 2026 Budget, and Parliament still has to approve it.
           </p>
-          {readAmount(tradingIncome) > 0 && <p style={styles.notice}>{describeReporting(result)}</p>}
+          {readAmount(tradingIncome) > 0 && <p data-save="note" style={styles.notice}>{describeReporting(result)}</p>}
           {!from2027.usesAllowance && (
-            <p style={styles.notice}>Your costs are £3,000 or more, so taking off your costs is at least as good as the allowance. The change won't save you any tax.</p>
+            <p data-save="note" style={styles.notice}>Your costs are £3,000 or more, so taking off your costs is at least as good as the allowance. The change won't save you any tax.</p>
           )}
 
           <div style={styles.breakdown}>
@@ -95,6 +96,8 @@ export default function TradingAllowance() {
             {from2027.class4NI > 0 && <ResultRow label="Class 4 National Insurance" amount={from2027.class4NI} />}
             <ResultRow label="Tax on your side income" amount={from2027.tax} isTotal />
           </div>
+
+          <SaveResults />
         </div>
 
         <section style={styles.info}>

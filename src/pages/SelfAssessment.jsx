@@ -16,6 +16,11 @@ const TAX_YEARS = [
   { id: "2026/27", label: "2026/27 (plan ahead)" },
 ];
 
+const REGIONS = [
+  { id: "ruk", label: "England, Wales or NI" },
+  { id: "scotland", label: "Scotland" },
+];
+
 const LOAN_PLANS = [
   { id: "none", label: "None" },
   { id: "plan1", label: "Plan 1" },
@@ -26,6 +31,7 @@ const LOAN_PLANS = [
 
 export default function SelfAssessment() {
   const [taxYear, setTaxYear] = useState("2025/26");
+  const [region, setRegion] = useState("ruk");
   const [tradingIncome, setTradingIncome] = useState("30,000");
   const [tradingExpenses, setTradingExpenses] = useState("4,000");
   const [employmentSalary, setEmploymentSalary] = useState("");
@@ -50,6 +56,7 @@ export default function SelfAssessment() {
 
   const result = calculateSelfAssessment({
     taxYear,
+    region,
     tradingIncome: readAmount(tradingIncome),
     tradingExpenses: readAmount(tradingExpenses),
     rentalProfit: readAmount(rentalProfit),
@@ -67,7 +74,7 @@ export default function SelfAssessment() {
     <div style={styles.page}>
       <PageMeta
         title="Self Assessment Tax Calculator 2025/26 | UKTaxCalcs.co.uk"
-        description="Work out your Self Assessment bill for 31 January 2027, including payments on account, Class 4 National Insurance, dividends, student and master's loans."
+        description="Work out your Self Assessment bill for 31 January 2027, including payments on account, Class 4 National Insurance, dividends, student loans and Scottish rates."
         path="/self-assessment"
       />
       <style>{calculatorCss}</style>
@@ -80,6 +87,7 @@ export default function SelfAssessment() {
 
         <div style={styles.card}>
           <ToggleGroup label="Tax year" options={TAX_YEARS} selected={taxYear} onSelect={changeTaxYear} />
+          <ToggleGroup label="Where you lived that year" options={REGIONS} selected={region} onSelect={setRegion} />
           <MoneyInput label="Self-employed income" hint="Everything you were paid, before expenses." value={tradingIncome} onChange={setTradingIncome} accentColor={ACCENT} />
           <MoneyInput
             label="Business expenses" value={tradingExpenses} onChange={setTradingExpenses} accentColor={ACCENT}
@@ -164,9 +172,13 @@ export default function SelfAssessment() {
           <p style={styles.infoText}>
             The most common reason is earning more than £1,000 from self-employment before expenses. You can check whether you need to send a return on <a href="https://www.gov.uk/check-if-you-need-tax-return">GOV.UK</a>.
           </p>
+          <h3 style={styles.infoHeading}>If you live in Scotland</h3>
+          <p style={styles.infoText}>
+            Scottish rates apply to your salary, self-employed profit and rent. Dividends are taxed at the same rates as the rest of the UK, and National Insurance is the same too. If you moved during the year, choose where your main home was for most of it. When you file online, tick the box that says you pay Scottish Income Tax.
+          </p>
           <h3 style={styles.infoHeading}>What this doesn't cover</h3>
           <p style={styles.infoText}>
-            Scottish income tax, savings interest, capital gains, pension or Gift Aid relief, the High Income Child Benefit Charge, and tax relief on mortgage interest for landlords. If any of these apply, your bill will be different. We assume your employer has already taken any student or master's loan due on your salary.
+            Savings interest, capital gains, pension or Gift Aid relief, the High Income Child Benefit Charge, and tax relief on mortgage interest for landlords. If any of these apply, your bill will be different. We assume your employer has already taken any student or master's loan due on your salary.
           </p>
         </section>
 

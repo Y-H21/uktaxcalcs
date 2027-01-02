@@ -88,7 +88,7 @@ export default function Homepage() {
           </p>
           <h3 style={S.seoSubtitle}>Common questions</h3>
           <p><strong>How accurate are the results?</strong> They're estimates based on the published rates. Each page explains how it works. Check important figures with HMRC or a qualified adviser.</p>
-          <p><strong>Do you cover Scotland and Wales?</strong> The income tax calculator includes Scottish rates. Wales uses the same income tax rates as England. Stamp duty covers England and Northern Ireland only, because Scotland and Wales have their own property taxes.</p>
+          <p><strong>Do you cover Scotland and Wales?</strong> The take-home pay, Self Assessment, side hustle, second job and trading allowance calculators include Scottish income tax rates. Wales uses the same income tax rates as England. Stamp duty covers England and Northern Ireland only, because Scotland and Wales have their own property taxes.</p>
           <p><strong>Something looks wrong. What should I do?</strong> Please <Link to="/about#contact" style={S.textLink}>tell us</Link>, and we'll check it.</p>
         </div>
       </section>

@@ -58,9 +58,12 @@ export function calculateIncomeTax(totalIncome) {
   return calculateTaxOnTaxableIncome(Math.max(totalIncome - getPersonalAllowance(totalIncome), 0));
 }
 
-export function calculateScottishIncomeTax(totalIncome) {
-  const taxableIncome = Math.max(totalIncome - getPersonalAllowance(totalIncome), 0);
-  return SCOTTISH_INCOME_TAX_BANDS.reduce((totalTax, band) => {
+export function calculateScottishIncomeTax(totalIncome, bands = SCOTTISH_INCOME_TAX_BANDS) {
+  return calculateScottishTaxOnTaxableIncome(Math.max(totalIncome - getPersonalAllowance(totalIncome), 0), bands);
+}
+
+function calculateScottishTaxOnTaxableIncome(taxableIncome, bands) {
+  return bands.reduce((totalTax, band) => {
     const amountInBand = Math.max(Math.min(taxableIncome, band.max) - band.min, 0);
     return totalTax + amountInBand * band.rate;
   }, 0);
@@ -82,13 +85,17 @@ function calculateTaxOnTaxableIncome(taxableIncome) {
 }
 
 // Tax on salary, profits and rent, with dividends stacked on top.
-export function calculateSalaryAndDividendTax(salary, dividends, dividendRates = DIVIDEND_TAX) {
+// Pass scottishBands for someone in Scotland. Dividends use the UK bands wherever you live:
+// https://www.gov.uk/scottish-income-tax
+export function calculateSalaryAndDividendTax(salary, dividends, dividendRates = DIVIDEND_TAX, scottishBands = null) {
   const personalAllowance = getPersonalAllowance(salary + dividends);
   const taxableSalary = Math.max(salary - personalAllowance, 0);
   const allowanceLeft = Math.max(personalAllowance - salary, 0);
   const taxableDividends = Math.max(dividends - allowanceLeft, 0);
 
-  const salaryTax = calculateTaxOnTaxableIncome(taxableSalary);
+  const salaryTax = scottishBands
+    ? calculateScottishTaxOnTaxableIncome(taxableSalary, scottishBands)
+    : calculateTaxOnTaxableIncome(taxableSalary);
 
   // The dividend allowance is taxed at 0% but still uses up part of the band.
   const dividendStart = taxableSalary + Math.min(taxableDividends, dividendRates.allowance);
@@ -268,15 +275,16 @@ export function calculateContractorPay({
 // ---------- Side hustle ----------
 
 export function calculateSideHustleTax(
-  employmentSalary, sideIncome, expenses, loanPlan = "none", hasPostgraduateLoan = false
+  employmentSalary, sideIncome, expenses, loanPlan = "none", hasPostgraduateLoan = false, region = "ruk"
 ) {
+  const calculateYearlyTax = region === "scotland" ? calculateScottishIncomeTax : calculateIncomeTax;
   const usesTradingAllowance = expenses < TRADING_ALLOWANCE;
   const deduction = usesTradingAllowance ? Math.min(TRADING_ALLOWANCE, sideIncome) : expenses;
   const taxableProfit = Math.max(sideIncome - deduction, 0);
   const totalIncome = employmentSalary + taxableProfit;
 
   // The extra tax caused by the side income, including any lost personal allowance.
-  const incomeTax = calculateIncomeTax(totalIncome) - calculateIncomeTax(employmentSalary);
+  const incomeTax = calculateYearlyTax(totalIncome) - calculateYearlyTax(employmentSalary);
   const class4NI = calculateClass4NI(taxableProfit);
   const totalTax = incomeTax + class4NI;
 
@@ -290,6 +298,7 @@ export function calculateSideHustleTax(
 
   let taxBand = "Additional (45%)";
   if (totalIncome <= INCOME_TAX.personalAllowance) taxBand = "Within personal allowance";
+  else if (region === "scotland") taxBand = getScottishBandName(totalIncome);
   else if (totalIncome <= INCOME_TAX.personalAllowance + INCOME_TAX.basicBandWidth) taxBand = "Basic (20%)";
   else if (totalIncome <= INCOME_TAX.higherBandLimit) taxBand = "Higher (40%)";
 
@@ -301,6 +310,13 @@ export function calculateSideHustleTax(
     effectiveRate: sideIncome > 0 ? (totalTax / sideIncome) * 100 : 0,
     needsTaxReturn: sideIncome > TRADING_ALLOWANCE,
   };
+}
+
+function getScottishBandName(totalIncome) {
+  const taxableIncome = totalIncome - getPersonalAllowance(totalIncome);
+  const names = ["Starter", "Basic", "Intermediate", "Higher", "Advanced", "Top"];
+  const index = SCOTTISH_INCOME_TAX_BANDS.findIndex((band) => taxableIncome <= band.max);
+  return `${names[index]} (${Math.round(SCOTTISH_INCOME_TAX_BANDS[index].rate * 100)}%)`;
 }
 
 // Compares the £1,000 trading allowance with the £3,000 one planned for April 2027.
@@ -389,6 +405,7 @@ export function calculateTakeHomePay({
 
 export function calculateSelfAssessment({
   taxYear,
+  region = "ruk",
   tradingIncome,
   tradingExpenses,
   rentalProfit,
@@ -400,6 +417,7 @@ export function calculateSelfAssessment({
   paymentsAlreadyMade,
 }) {
   const yearRates = SELF_ASSESSMENT_YEARS[taxYear];
+  const scottishBands = region === "scotland" ? yearRates.scottishBands : null;
 
   const usesTradingAllowance = tradingIncome > 0 && tradingExpenses < TRADING_ALLOWANCE;
   const tradingDeduction = usesTradingAllowance ? Math.min(TRADING_ALLOWANCE, tradingIncome) : tradingExpenses;
@@ -409,11 +427,15 @@ export function calculateSelfAssessment({
   const { salaryTax, dividendTax } = calculateSalaryAndDividendTax(
     nonDividendIncome,
     dividends,
-    yearRates.dividendTax
+    yearRates.dividendTax,
+    scottishBands
   );
   const incomeTax = salaryTax + dividendTax;
   const class4NI = calculateClass4NI(tradingProfit);
-  const payeTax = taxPaidThroughPaye ?? calculateIncomeTax(employmentSalary);
+  const estimatedPayeTax = scottishBands
+    ? calculateScottishIncomeTax(employmentSalary, scottishBands)
+    : calculateIncomeTax(employmentSalary);
+  const payeTax = taxPaidThroughPaye ?? estimatedPayeTax;
 
   // Rent and dividends only count towards student loans when they come to more than £2,000.
   const unearnedIncome = rentalProfit + dividends;

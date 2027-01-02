@@ -148,6 +148,16 @@ export const SCOTTISH_INCOME_TAX_BANDS = [
   { min: 125140, max: Infinity, rate: 0.48 },
 ];
 
+// https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2025-to-2026
+const SCOTTISH_INCOME_TAX_BANDS_2025 = [
+  { min: 0, max: 2827, rate: 0.19 },
+  { min: 2827, max: 14921, rate: 0.20 },
+  { min: 14921, max: 31092, rate: 0.21 },
+  { min: 31092, max: 62430, rate: 0.42 },
+  { min: 62430, max: 125140, rate: 0.45 },
+  { min: 125140, max: Infinity, rate: 0.48 },
+];
+
 // Figures that differ between the tax years people can file for.
 // The personal allowance, income tax bands and Class 4 rates above are the same in both years.
 // https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2025-to-2026
@@ -155,6 +165,7 @@ export const SCOTTISH_INCOME_TAX_BANDS = [
 export const SELF_ASSESSMENT_YEARS = {
   "2025/26": {
     dividendTax: { allowance: 500, basicRate: 0.0875, higherRate: 0.3375, additionalRate: 0.3935 },
+    scottishBands: SCOTTISH_INCOME_TAX_BANDS_2025,
     // Plan 5 repayments had not started in this year.
     studentLoanThresholds: { plan1: 26065, plan2: 28470, plan4: 32745 },
     january: "31 January 2027",
@@ -162,6 +173,7 @@ export const SELF_ASSESSMENT_YEARS = {
   },
   "2026/27": {
     dividendTax: DIVIDEND_TAX,
+    scottishBands: SCOTTISH_INCOME_TAX_BANDS,
     studentLoanThresholds: STUDENT_LOANS.thresholds,
     january: "31 January 2028",
     july: "31 July 2028",

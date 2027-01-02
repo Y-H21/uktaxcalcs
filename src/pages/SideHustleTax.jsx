@@ -13,6 +13,7 @@ export default function SideHustleTaxCalc() {
   const [employment, setEmployment] = useState("35,000");
   const [sideIncome, setSideIncome] = useState("8,000");
   const [expenses, setExpenses] = useState("1,500");
+  const [region, setRegion] = useState("ruk");
   const [loanPlan, setLoanPlan] = useState("none");
   const [postgraduateLoan, setPostgraduateLoan] = useState("no");
   const [payView, setPayView] = useState("yearly");
@@ -21,7 +22,7 @@ export default function SideHustleTaxCalc() {
   const side = readAmount(sideIncome);
   const exp = readAmount(expenses);
 
-  const r = calculateSideHustleTax(emp, side, exp, loanPlan, postgraduateLoan === "yes");
+  const r = calculateSideHustleTax(emp, side, exp, loanPlan, postgraduateLoan === "yes", region);
   const repaysLoan = r.studentLoan > 0 || r.postgraduateLoan > 0;
   const isMonthly = payView === "monthly";
   const show = (yearlyAmount) => fmt(isMonthly ? yearlyAmount / 12 : yearlyAmount);
@@ -30,7 +31,7 @@ export default function SideHustleTaxCalc() {
     <div style={S.page}>
       <PageMeta
         title="Side Hustle Tax Calculator 2026/27 | UKTaxCalcs.co.uk"
-        description="Work out the income tax and National Insurance due on side income alongside a job, including the £1,000 trading allowance."
+        description="Work out the income tax and National Insurance due on side income alongside a job, including the £1,000 trading allowance and Scottish rates."
         path="/side-hustle-tax"
       />
       <style>{css}</style>
@@ -58,6 +59,13 @@ export default function SideHustleTaxCalc() {
           <div style={S.inputWrap}>
             <span style={S.pfx}>£</span>
             <input id="side-hustle-tax-3" type="text" inputMode="decimal" value={expenses} onChange={(e) => handleAmountChange(e, setExpenses)} style={S.input} placeholder="1,500" />
+          </div>
+
+          <span style={S.label}>Where You Live</span>
+          <div role="group" aria-label="Where You Live" style={S.toggleRow}>
+            {[["ruk", "England, Wales or NI"], ["scotland", "Scotland"]].map(([id, lbl]) => (
+              <button key={id} type="button" aria-pressed={region === id} onClick={() => setRegion(id)} style={{ ...S.toggle, ...(region === id ? S.toggleActive : {}) }}>{lbl}</button>
+            ))}
           </div>
 
           <span style={S.label}>Student Loan</span>
@@ -152,7 +160,7 @@ export default function SideHustleTaxCalc() {
           <p style={S.infoText}>Equipment and tools, software subscriptions, web hosting, marketing costs, phone and internet (business proportion), home office costs (a flat £10 to £26 a month if you work from home 25 hours or more a month), travel, professional development, and accountancy fees.</p>
         </div>
 
-        <div style={S.footer}>For illustrative purposes only. Rates for the {TAX_YEAR} tax year in England, Wales and Northern Ireland. Scottish income tax is different. Consult a tax professional for personalised advice.</div>
+        <div style={S.footer}>For illustrative purposes only. Rates for the {TAX_YEAR} tax year. Consult a tax professional for personalised advice.</div>
         <PageLinks />
       </main>
     </div>
